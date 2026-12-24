@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Light Flip Grid — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{font-size:1.15rem;margin:0 0 2px;color:#2b2a6b}
+  .head p{margin:0;font-size:.8rem;color:#635d86}
+  .stats{display:flex;gap:16px;font-size:.85rem;color:#635d86}
+  .stats b{color:#221d52}
+  .grid{width:min(88vw,390px);max-height:58vh;aspect-ratio:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:8px;touch-action:manipulation}
+  .cell{border:0;border-radius:14px;background:#d9d2ee;cursor:pointer;transition:background .12s, box-shadow .12s, transform .06s;box-shadow:inset 0 -3px 0 rgba(43,42,107,.18);padding:0}
+  .cell:active{transform:scale(.96)}
+  .cell.on{background:#ff8a3d;box-shadow:0 0 16px rgba(255,138,61,.75), inset 0 -3px 0 rgba(163,74,16,.35)}
+  .cell.win{background:#3ecf8e;box-shadow:0 0 16px rgba(62,207,142,.7)}
+  .msg{min-height:22px;font-size:.88rem;font-weight:700;text-align:center;color:#a34a10}
+  .msg.ok{color:#147a4d}
+  .btns{display:flex;gap:10px}
+  .btns button{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.88rem}
+  #newPuzzle{background:#2b2a6b;color:#fff}
+  #restart{background:#f5ecdf;color:#221d52;border:1px solid #e9dccd}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Light Flip Grid</h1>
+    <p>Tap a light to flip it and its neighbours. Turn every light off.</p>
+  </div>
+  <div class="stats"><span>Moves: <b id="moves">0</b></span><span>Lights on: <b id="lights">0</b></span></div>
+  <div class="grid" id="grid" role="group" aria-label="5 by 5 light grid"></div>
+  <div class="msg" id="msg">Flip carefully — corners affect fewer lights.</div>
+  <div class="btns">
+    <button type="button" id="restart">Restart this puzzle</button>
+    <button type="button" id="newPuzzle">New puzzle</button>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var N = 5;
+  var grid = [];
+  var start = [];
+  var moves = 0;
+  var locked = false;
+  var gridEl = document.getElementById('grid');
+  var movesEl = document.getElementById('moves');
+  var lightsEl = document.getElementById('lights');
+  var msgEl = document.getElementById('msg');
+
+  function idx(r, c) { return r * N + c; }
+
+  function makePuzzle() {
+    var g = [];
+    for (var i = 0; i < N * N; i++) { g.push(false); }
+    var clicks = 11;
+    var used = {};
+    var count = 0;
+    var guard = 0;
+    while (count < clicks && guard < 400) {
+      guard++;
+      var p = Math.floor(Math.random() * N * N);
+      if (used[p]) { continue; }
+      used[p] = true;
+      applyClick(g, Math.floor(p / N), p % N);
+      count++;
+    }
+    var on = 0;
+    for (var j = 0; j < g.length; j++) { if (g[j]) { on++; } }
+    if (on < 6) { return makePuzzle(); }
+    return g;
+  }
+
+  function applyClick(g, r, c) {
+    var d = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var i = 0; i < d.length; i++) {
+      var rr = r + d[i][0];
+      var cc = c + d[i][1];
+      if (rr >= 0 && rr < N && cc >= 0 && cc < N) {
+        var k = idx(rr, cc);
+        g[k] = !g[k];
+      }
+    }
+  }
+
+  function countLights() {
+    var n = 0;
+    for (var i = 0; i < grid.length; i++) { if (grid[i]) { n++; } }
+    return n;
+  }
+
+  function render() {
+    var html = '';
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var i = idx(r, c);
+        html += '<button type="button" class="cell' + (grid[i] ? ' on' : '') + '" data-i="' + i +
+          '" aria-pressed="' + (grid[i] ? 'true' : 'false') + '" aria-label="Row ' + (r + 1) + ' column ' + (c + 1) + (grid[i] ? ', light on' : ', light off') + '"></button>';
+      }
+    }
+    gridEl.innerHTML = html;
+    movesEl.textContent = String(moves);
+    lightsEl.textContent = String(countLights());
+  }
+
+  function tap(i) {
+    if (locked) { return; }
+    applyClick(grid, Math.floor(i / N), i % N);
+    moves++;
+    render();
+    if (countLights() === 0) {
+      locked = true;
+      msgEl.textContent = 'Cleared in ' + moves + ' moves! Press New puzzle for another.';
+      msgEl.className = 'msg ok';
+    } else if (moves === 1) {
+      msgEl.textContent = 'Good start — watch how each tap changes its neighbours.';
+    }
+  }
+
+  function resetPuzzle() {
+    grid = start.slice();
+    moves = 0;
+    locked = false;
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Flip carefully — corners affect fewer lights.';
+    render();
+  }
+
+  function newPuzzle() {
+    start = makePuzzle();
+    resetPuzzle();
+  }
+
+  gridEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.classList && t.classList.contains('cell')) { tap(parseInt(t.getAttribute('data-i'), 10)); }
+  });
+  document.getElementById('restart').addEventListener('click', resetPuzzle);
+  document.getElementById('newPuzzle').addEventListener('click', newPuzzle);
+
+  newPuzzle();
+})();
+</script>
+</body>
+</html>

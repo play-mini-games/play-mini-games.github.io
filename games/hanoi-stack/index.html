@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hanoi Stack — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.15rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.8rem;color:#635d86}
+  .stats{display:flex;gap:18px;font-size:.85rem;color:#635d86}
+  .stats b{color:#221d52}
+  .pegs{width:min(92vw,520px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px;background:#2b2a6b;border-radius:18px;box-sizing:border-box}
+  .peg{border:0;border-radius:12px;background:rgba(255,255,255,.1);display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:3px;padding:8px 6px 10px;min-height:min(46vh,260px);cursor:pointer;position:relative;font-family:inherit;transition:background .12s, box-shadow .12s}
+  .peg::before{content:"";position:absolute;top:10px;bottom:10px;left:50%;width:6px;margin-left:-3px;background:rgba(255,255,255,.22);border-radius:3px}
+  .peg.sel{background:rgba(255,138,61,.28);box-shadow:inset 0 0 0 3px #ff8a3d}
+  .peg.bad{animation:shake .25s}
+  @keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}100%{transform:translateX(0)}}
+  .disc{position:relative;z-index:1;height:clamp(16px,3.6vh,26px);border-radius:999px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);border:2px solid rgba(43,42,107,.25);box-sizing:border-box;flex:0 0 auto}
+  .peg-label{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:.72rem;font-weight:800;color:rgba(255,255,255,.75);z-index:2;pointer-events:none}
+  .bottom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .bottom button{border:1px solid #e9dccd;background:#fff;color:#221d52;border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .bottom button.on{background:#2b2a6b;color:#fff;border-color:#2b2a6b}
+  #reset{background:#ff8a3d;color:#3a1c00;border-color:#ff8a3d}
+  .msg{min-height:20px;font-size:.84rem;font-weight:700;color:#a34a10;text-align:center;max-width:90vw}
+  .msg.ok{color:#147a4d}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Hanoi Stack</h1>
+    <p>Move the whole tower to peg C. Only one disc at a time, and never a larger disc on a smaller one.</p>
+  </div>
+  <div class="stats"><span>Moves: <b id="moves">0</b></span><span>Minimum: <b id="min">31</b></span></div>
+  <div class="pegs" id="pegs"></div>
+  <div class="msg" id="msg">Tap a peg to pick up its top disc.</div>
+  <div class="bottom">
+    <span style="font-size:.78rem;color:#635d86">Discs:</span>
+    <button type="button" data-n="3">3</button>
+    <button type="button" data-n="4">4</button>
+    <button type="button" data-n="5">5</button>
+    <button type="button" data-n="6">6</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var pegEl = document.getElementById('pegs');
+  var movesEl = document.getElementById('moves');
+  var minEl = document.getElementById('min');
+  var msgEl = document.getElementById('msg');
+  var n = 5;
+  var pegs = [[], [], []];
+  var sel = null;
+  var moves = 0;
+  var done = false;
+  var LABELS = ['A', 'B', 'C'];
+  var COLORS = ['#ff8a3d', '#3d3a8f', '#1f9d6b', '#c0392b', '#e0a800', '#8e44ad'];
+
+  function init(count) {
+    n = count;
+    pegs = [[], [], []];
+    for (var d = n; d >= 1; d--) { pegs[0].push(d); }
+    sel = null;
+    moves = 0;
+    done = false;
+    minEl.textContent = String(Math.pow(2, n) - 1);
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Tap a peg to pick up its top disc.';
+    renderSizes();
+    render();
+  }
+
+  function renderSizes() {
+    var btns = document.querySelectorAll('[data-n]');
+    Array.prototype.forEach.call(btns, function (b) {
+      if (parseInt(b.getAttribute('data-n'), 10) === n) { b.classList.add('on'); } else { b.classList.remove('on'); }
+    });
+  }
+
+  function render() {
+    var html = '';
+    for (var p = 0; p < 3; p++) {
+      html += '<button type="button" class="peg' + (sel === p ? ' sel' : '') + '" data-peg="' + p + '" aria-label="Peg ' + LABELS[p] + ' with ' + pegs[p].length + ' discs">';
+      for (var i = 0; i < pegs[p].length; i++) {
+        var d = pegs[p][i];
+        var width = 36 + (d / n) * 56;
+        html += '<div class="disc" style="width:' + width.toFixed(1) + '%;background:' + COLORS[(d - 1) % COLORS.length] + '"></div>';
+      }
+      html += '<span class="peg-label">' + LABELS[p] + '</span></button>';
+    }
+    pegEl.innerHTML = html;
+    movesEl.textContent = String(moves);
+  }
+
+  function shake(p) {
+    var el = pegEl.querySelector('[data-peg="' + p + '"]');
+    if (!el) { return; }
+    el.classList.add('bad');
+    setTimeout(function () { el.classList.remove('bad'); }, 280);
+  }
+
+  function tapPeg(p) {
+    if (done) { return; }
+    if (sel === null) {
+      if (!pegs[p].length) { msgEl.textContent = 'Peg ' + LABELS[p] + ' is empty. Pick a peg with a disc.'; return; }
+      sel = p;
+      render();
+      msgEl.textContent = 'Picked up disc ' + pegs[p][pegs[p].length - 1] + ' from peg ' + LABELS[p] + '. Choose where to place it.';
+      return;
+    }
+    if (sel === p) {
+      sel = null;
+      render();
+      msgEl.textContent = 'Put the disc back. Tap a peg to pick up a disc.';
+      return;
+    }
+    var from = sel;
+    var disc = pegs[from][pegs[from].length - 1];
+    var targetTop = pegs[p].length ? pegs[p][pegs[p].length - 1] : null;
+    if (targetTop !== null && targetTop < disc) {
+      shake(p);
+      msgEl.textContent = 'Disc ' + disc + ' is larger than disc ' + targetTop + ' — a bigger disc cannot go on a smaller one.';
+      return;
+    }
+    pegs[from].pop();
+    pegs[p].push(disc);
+    moves++;
+    sel = null;
+    render();
+    if (pegs[2].length === n) {
+      done = true;
+      var best = Math.pow(2, n) - 1;
+      msgEl.className = 'msg ok';
+      msgEl.textContent = 'Tower complete in ' + moves + ' moves! ' + (moves === best ? 'That is the mathematical minimum.' : 'Minimum possible is ' + best + '.');
+    } else {
+      msgEl.textContent = 'Disc ' + disc + ' moved to peg ' + LABELS[p] + '. Moves: ' + moves + '.';
+    }
+  }
+
+  pegEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var peg = t.closest('.peg');
+    if (peg) { tapPeg(parseInt(peg.getAttribute('data-peg'), 10)); }
+  });
+  document.getElementById('app').addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-n') !== null) {
+      init(parseInt(t.getAttribute('data-n'), 10));
+    }
+  });
+  document.getElementById('reset').addEventListener('click', function () { init(n); });
+
+  init(5);
+})();
+</script>
+</body>
+</html>

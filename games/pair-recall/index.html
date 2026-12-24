@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pair Recall — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.15rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.8rem;color:#635d86}
+  .stats{display:flex;gap:18px;font-size:.86rem;color:#635d86}
+  .stats b{color:#221d52}
+  .board{width:min(88vw,400px);max-height:58vh;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;touch-action:manipulation}
+  .card{position:relative;border:0;border-radius:14px;background:linear-gradient(135deg,#2b2a6b,#4a3fa8);color:#fff;font-size:clamp(1.4rem,5.4vw,2.2rem);font-weight:800;cursor:pointer;padding:0;transition:transform .15s, background .15s, opacity .2s;box-shadow:0 4px 0 rgba(27,25,71,.35)}
+  .card .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .card .back{font-size:1.1rem;opacity:.75}
+  .card.up{background:#fff;color:#221d52;box-shadow:inset 0 0 0 2px #e9dccd}
+  .card.matched{background:#fff5e8;color:#ff8a3d;box-shadow:inset 0 0 0 2px #ffc79b;cursor:default}
+  .card.matched .face{opacity:.75}
+  .card:active{transform:scale(.97)}
+  .msg{min-height:22px;font-size:.88rem;font-weight:700;color:#a34a10;text-align:center}
+  .msg.ok{color:#147a4d}
+  #newGame{border:0;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.88rem;background:#2b2a6b;color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Pair Recall</h1>
+    <p>Flip two cards at a time and find all eight matching pairs.</p>
+  </div>
+  <div class="stats"><span>Moves: <b id="moves">0</b></span><span>Pairs: <b id="pairs">0</b>/8</span><span>Best: <b id="best">—</b></span></div>
+  <div class="board" id="board" role="group" aria-label="Memory match board"></div>
+  <div class="msg" id="msg">Tap a card to turn it over.</div>
+  <button type="button" id="newGame">New game</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  var SYMBOLS = ['◆', '●', '▲', '■', '★', '♥', '♣', '♠'];
+  var COLORS = ['#2b2a6b', '#ff8a3d', '#1f9d6b', '#c0392b', '#8e44ad', '#0f766e', '#b45309', '#be185d'];
+  var deck = [];
+  var flipped = [];
+  var lock = false;
+  var moves = 0;
+  var pairs = 0;
+  var best = null;
+  var boardEl = document.getElementById('board');
+  var movesEl = document.getElementById('moves');
+  var pairsEl = document.getElementById('pairs');
+  var bestEl = document.getElementById('best');
+  var msgEl = document.getElementById('msg');
+
+  try { best = parseInt(window.localStorage.getItem('mindmint_pairs_best') || '0', 10) || null; } catch (e) { best = null; }
+  if (best) { bestEl.textContent = String(best); }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function newGame() {
+    var items = [];
+    var i;
+    for (i = 0; i < 8; i++) { items.push(i); items.push(i); }
+    shuffle(items);
+    deck = items.map(function (s) { return { sym: s, up: false, matched: false }; });
+    flipped = [];
+    lock = false;
+    moves = 0;
+    pairs = 0;
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Tap a card to turn it over.';
+    render();
+  }
+
+  function render() {
+    var html = '';
+    for (var i = 0; i < deck.length; i++) {
+      var c = deck[i];
+      var cls = 'card' + (c.up || c.matched ? ' up' : '') + (c.matched ? ' matched' : '');
+      html += '<button type="button" class="' + cls + '" data-i="' + i + '" aria-label="Card ' + (i + 1) + (c.matched ? ', matched' : (c.up ? ', face up' : ', face down')) + '">';
+      if (c.up || c.matched) {
+        html += '<span class="face" style="color:' + COLORS[c.sym] + '">' + SYMBOLS[c.sym] + '</span>';
+      } else {
+        html += '<span class="face back">?</span>';
+      }
+      html += '</button>';
+    }
+    boardEl.innerHTML = html;
+    movesEl.textContent = String(moves);
+    pairsEl.textContent = String(pairs);
+  }
+
+  function flip(i) {
+    var c = deck[i];
+    if (lock || c.up || c.matched) { return; }
+    c.up = true;
+    flipped.push(i);
+    render();
+    if (flipped.length === 2) {
+      moves++;
+      var a = deck[flipped[0]];
+      var b = deck[flipped[1]];
+      if (a.sym === b.sym) {
+        a.matched = true;
+        b.matched = true;
+        pairs++;
+        flipped = [];
+        msgEl.className = 'msg ok';
+        msgEl.textContent = 'Match! ' + pairs + ' of 8 pairs found.';
+        render();
+        if (pairs === 8) {
+          msgEl.textContent = 'All pairs found in ' + moves + ' moves!';
+          if (!best || moves < best) {
+            best = moves;
+            bestEl.textContent = String(best);
+            try { window.localStorage.setItem('mindmint_pairs_best', String(best)); } catch (e) {}
+          }
+        }
+      } else {
+        lock = true;
+        msgEl.className = 'msg';
+        msgEl.textContent = 'Not a pair — remember where those were.';
+        render();
+        setTimeout(function () {
+          a.up = false;
+          b.up = false;
+          flipped = [];
+          lock = false;
+          render();
+        }, 800);
+      }
+    }
+  }
+
+  boardEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var btn = t.closest('.card');
+    if (btn) { flip(parseInt(btn.getAttribute('data-i'), 10)); }
+  });
+  document.getElementById('newGame').addEventListener('click', newGame);
+
+  newGame();
+})();
+</script>
+</body>
+</html>

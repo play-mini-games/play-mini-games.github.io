@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Slide &amp; Double — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box}
+  .top{width:100%;max-width:430px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .title{font-weight:800;font-size:1.1rem;color:#2b2a6b}
+  .scores{display:flex;gap:8px}
+  .sbox{background:#2b2a6b;color:#fff;border-radius:10px;padding:4px 10px;text-align:center;min-width:62px}
+  .sbox span{display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+  .sbox b{font-size:1rem}
+  .msg{height:20px;font-size:.8rem;color:#635d86;text-align:center}
+  .board{width:min(92vw,430px);max-height:62vh;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;background:#d9ccb9;padding:8px;border-radius:16px;box-sizing:border-box;touch-action:none}
+  .cell{background:rgba(255,255,255,.45);border-radius:10px;display:flex;align-items:center;justify-content:center}
+  .tile{width:100%;height:100%;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(1.1rem,4.6vw,1.8rem);animation:pop .12s ease}
+  @keyframes pop{from{transform:scale(.86)}to{transform:scale(1)}}
+  .tile[data-v="2"]{background:#f4e8d8;color:#4a3f36}
+  .tile[data-v="4"]{background:#f7d9b5;color:#4a3f36}
+  .tile[data-v="8"]{background:#ffb066;color:#3a1c00}
+  .tile[data-v="16"]{background:#ff9142;color:#3a1c00}
+  .tile[data-v="32"]{background:#ff7a2a;color:#fff}
+  .tile[data-v="64"]{background:#ef5f12;color:#fff}
+  .tile[data-v="128"]{background:#ffd27a;color:#3a1c00}
+  .tile[data-v="256"]{background:#ffc24d;color:#3a1c00}
+  .tile[data-v="512"]{background:#ffb024;color:#3a1c00}
+  .tile[data-v="1024"]{background:#2b2a6b;color:#fff}
+  .tile[data-v="2048"]{background:#ff8a3d;color:#fff;box-shadow:0 0 18px rgba(255,138,61,.8)}
+  .tile.big{font-size:clamp(.9rem,3.6vw,1.4rem)}
+  .pad{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px}
+  .pad .row{display:flex;gap:8px}
+  .pad button{background:#2b2a6b;color:#fff;border:0;border-radius:12px;width:56px;height:40px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .pad button:active{transform:translateY(1px);background:#3d3a8f}
+  .pad .new{width:auto;padding:0 16px;background:#ff8a3d;color:#3a1c00}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <span class="title">Slide &amp; Double</span>
+    <div class="scores">
+      <div class="sbox"><span>Score</span><b id="score">0</b></div>
+      <div class="sbox"><span>Best</span><b id="best">0</b></div>
+    </div>
+  </div>
+  <div class="msg" id="msg">Swipe or use the arrow buttons to slide and merge.</div>
+  <div class="board" id="board" aria-label="Slide and Double 4 by 4 board"></div>
+  <div class="pad">
+    <button type="button" data-dir="up" aria-label="Slide up">▲</button>
+    <div class="row">
+      <button type="button" data-dir="left" aria-label="Slide left">◀</button>
+      <button type="button" class="new" id="newGame">New game</button>
+      <button type="button" data-dir="right" aria-label="Slide right">▶</button>
+    </div>
+    <button type="button" data-dir="down" aria-label="Slide down">▼</button>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var SIZE = 4;
+  var board = [];
+  var score = 0;
+  var best = 0;
+  var over = false;
+  var reached2048 = false;
+  var boardEl = document.getElementById('board');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var msgEl = document.getElementById('msg');
+
+  try { best = parseInt(window.localStorage.getItem('mindmint_slide_best') || '0', 10) || 0; } catch (e) { best = 0; }
+  bestEl.textContent = String(best);
+
+  function setMsg(text) { msgEl.textContent = text; }
+
+  function emptyBoard() {
+    var b = [];
+    for (var r = 0; r < SIZE; r++) { b.push([0, 0, 0, 0]); }
+    return b;
+  }
+
+  function emptyCells() {
+    var list = [];
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) { if (board[r][c] === 0) { list.push([r, c]); } }
+    }
+    return list;
+  }
+
+  function addTile() {
+    var cells = emptyCells();
+    if (!cells.length) { return; }
+    var pick = cells[Math.floor(Math.random() * cells.length)];
+    board[pick[0]][pick[1]] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function slideLine(line) {
+    var compact = [];
+    var i;
+    var gained = 0;
+    for (i = 0; i < line.length; i++) { if (line[i] !== 0) { compact.push(line[i]); } }
+    var out = [];
+    for (i = 0; i < compact.length; i++) {
+      if (i + 1 < compact.length && compact[i] === compact[i + 1]) {
+        var merged = compact[i] * 2;
+        out.push(merged);
+        gained += merged;
+        if (merged === 2048) { reached2048 = true; }
+        i++;
+      } else {
+        out.push(compact[i]);
+      }
+    }
+    while (out.length < SIZE) { out.push(0); }
+    return { line: out, gained: gained };
+  }
+
+  function canMove() {
+    if (emptyCells().length) { return true; }
+    var r, c;
+    for (r = 0; r < SIZE; r++) {
+      for (c = 0; c < SIZE; c++) {
+        if (c + 1 < SIZE && board[r][c] === board[r][c + 1]) { return true; }
+        if (r + 1 < SIZE && board[r][c] === board[r + 1][c]) { return true; }
+      }
+    }
+    return false;
+  }
+
+  function render() {
+    var html = '';
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        var v = board[r][c];
+        html += '<div class="cell">';
+        if (v > 0) {
+          html += '<div class="tile' + (v >= 1024 ? ' big' : '') + '" data-v="' + v + '">' + v + '</div>';
+        }
+        html += '</div>';
+      }
+    }
+    boardEl.innerHTML = html;
+    scoreEl.textContent = String(score);
+    bestEl.textContent = String(best);
+  }
+
+  function move(dir) {
+    if (over) { return; }
+    var before = JSON.stringify(board);
+    var gained = 0;
+    var r, c, k;
+    if (dir === 'left' || dir === 'right') {
+      for (r = 0; r < SIZE; r++) {
+        var row = board[r].slice();
+        if (dir === 'right') { row.reverse(); }
+        var res = slideLine(row);
+        gained += res.gained;
+        if (dir === 'right') { res.line.reverse(); }
+        board[r] = res.line;
+      }
+    } else {
+      for (c = 0; c < SIZE; c++) {
+        var col = [];
+        for (r = 0; r < SIZE; r++) { col.push(board[r][c]); }
+        if (dir === 'down') { col.reverse(); }
+        var res2 = slideLine(col);
+        gained += res2.gained;
+        if (dir === 'down') { res2.line.reverse(); }
+        for (k = 0; k < SIZE; k++) { board[k][c] = res2.line[k]; }
+      }
+    }
+    if (JSON.stringify(board) === before) { return; }
+    score += gained;
+    if (score > best) {
+      best = score;
+      try { window.localStorage.setItem('mindmint_slide_best', String(best)); } catch (e) {}
+    }
+    addTile();
+    render();
+    if (reached2048) { setMsg('You reached 2048! Keep going for a higher score.'); reached2048 = false; }
+    if (!canMove()) {
+      over = true;
+      setMsg('No moves left. Press New game to try again.');
+    }
+  }
+
+  function newGame() {
+    board = emptyBoard();
+    score = 0;
+    over = false;
+    reached2048 = false;
+    addTile();
+    addTile();
+    render();
+    setMsg('Swipe or use the arrow buttons to slide and merge.');
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down' };
+    var dir = map[ev.key];
+    if (dir) { ev.preventDefault(); move(dir); }
+  });
+
+  document.getElementById('app').addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.closest) {
+      var btn = t.closest('button[data-dir]');
+      if (btn) { move(btn.getAttribute('data-dir')); }
+    }
+  });
+  document.getElementById('newGame').addEventListener('click', newGame);
+
+  var touchStart = null;
+  boardEl.addEventListener('pointerdown', function (ev) {
+    touchStart = { x: ev.clientX, y: ev.clientY };
+  });
+  boardEl.addEventListener('pointerup', function (ev) {
+    if (!touchStart) { return; }
+    var dx = ev.clientX - touchStart.x;
+    var dy = ev.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) { return; }
+    if (Math.abs(dx) > Math.abs(dy)) { move(dx > 0 ? 'right' : 'left'); }
+    else { move(dy > 0 ? 'down' : 'up'); }
+  });
+
+  newGame();
+})();
+</script>
+</body>
+</html>

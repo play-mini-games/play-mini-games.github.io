@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Code Breaker — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;box-sizing:border-box;overflow:auto}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.12rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.76rem;color:#635d86}
+  .stats{display:flex;gap:16px;font-size:.82rem;color:#635d86}
+  .stats b{color:#221d52}
+  .row{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+  .slots{display:flex;gap:7px;padding:8px 12px;background:#fff;border:1px solid #e9dccd;border-radius:999px}
+  .slot{width:34px;height:34px;border-radius:50%;border:2px dashed #cdbfae;background:#fbf6ef;cursor:pointer;padding:0}
+  .slot.filled{border-style:solid;border-color:rgba(43,42,107,.25)}
+  .palette{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+  .pal{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d8cbb9;cursor:pointer;padding:0}
+  .pal:active{transform:scale(.94)}
+  .c0{background:#e74c3c}.c1{background:#ff8a3d}.c2{background:#f1c40f}.c3{background:#1f9d6b}.c4{background:#2f6fed}.c5{background:#9b59b6}
+  .actions{display:flex;gap:8px}
+  .actions button{border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.84rem}
+  #guess{background:#2b2a6b;color:#fff}
+  #clear{background:#f5ecdf;color:#221d52;border:1px solid #e9dccd}
+  #newGame{background:#ff8a3d;color:#3a1c00}
+  .history{width:min(92vw,420px);display:flex;flex-direction:column;gap:5px;max-height:34vh;overflow-y:auto;padding:2px}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e9dccd;border-radius:12px;padding:5px 10px}
+  .pegs{display:flex;gap:5px}
+  .peg{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+  .fb{display:flex;gap:4px;align-items:center}
+  .fb .dot{width:14px;height:14px;border-radius:50%;background:#2b2a6b}
+  .fb .dot.white{background:#fff;box-shadow:0 0 0 2px #cdbfae}
+  .fb small{font-size:.72rem;color:#635d86;margin-left:4px}
+  .msg{min-height:20px;font-size:.82rem;font-weight:700;color:#a34a10;text-align:center;max-width:92vw}
+  .msg.ok{color:#147a4d}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Code Breaker</h1>
+    <p>Guess the 4-colour code. Dark dot = right colour, right place. White dot = right colour, wrong place.</p>
+  </div>
+  <div class="stats"><span>Guesses left: <b id="left">8</b></span><span>Colours are never repeated.</span></div>
+  <div class="row">
+    <div class="slots" id="slots" aria-label="Current guess"></div>
+  </div>
+  <div class="palette" id="palette" aria-label="Colour palette"></div>
+  <div class="actions">
+    <button type="button" id="guess">Guess</button>
+    <button type="button" id="clear">Clear</button>
+    <button type="button" id="newGame">New game</button>
+  </div>
+  <div class="history" id="history"></div>
+  <div class="msg" id="msg">Pick four different colours, then press Guess.</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var COLORS = ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'];
+  var LENGTH = 4;
+  var MAX_GUESSES = 8;
+  var secret = [];
+  var current = [];
+  var history = [];
+  var guessesLeft = MAX_GUESSES;
+  var over = false;
+  var slotsEl = document.getElementById('slots');
+  var paletteEl = document.getElementById('palette');
+  var historyEl = document.getElementById('history');
+  var leftEl = document.getElementById('left');
+  var msgEl = document.getElementById('msg');
+
+  function newGame() {
+    var pool = [0, 1, 2, 3, 4, 5];
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    secret = pool.slice(0, LENGTH);
+    current = [];
+    history = [];
+    guessesLeft = MAX_GUESSES;
+    over = false;
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Pick four different colours, then press Guess.';
+    render();
+  }
+
+  function evaluate(guess) {
+    var exact = 0, misplaced = 0;
+    var i, j;
+    for (i = 0; i < LENGTH; i++) { if (guess[i] === secret[i]) { exact++; } }
+    for (i = 0; i < LENGTH; i++) {
+      if (guess[i] === secret[i]) { continue; }
+      for (j = 0; j < LENGTH; j++) {
+        if (j !== i && secret[j] === guess[i] && guess[j] !== secret[j]) { misplaced++; break; }
+      }
+    }
+    return { exact: exact, misplaced: misplaced };
+  }
+
+  function render() {
+    var i, html = '';
+    for (i = 0; i < LENGTH; i++) {
+      if (i < current.length) {
+        html += '<button type="button" class="slot filled c' + current[i] + '" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ': ' + COLORS[current[i]] + '"> </button>';
+      } else {
+        html += '<button type="button" class="slot" data-slot="' + i + '" aria-label="Slot ' + (i + 1) + ': empty"></button>';
+      }
+    }
+    slotsEl.innerHTML = html;
+    var pal = '';
+    for (i = 0; i < COLORS.length; i++) {
+      pal += '<button type="button" class="pal c' + i + '" data-color="' + i + '" aria-label="' + COLORS[i] + '"></button>';
+    }
+    paletteEl.innerHTML = pal;
+    var h = '';
+    for (i = 0; i < history.length; i++) {
+      var row = history[i];
+      h += '<div class="hrow"><div class="pegs">';
+      for (var k = 0; k < LENGTH; k++) { h += '<span class="peg c' + row.guess[k] + '"></span>'; }
+      h += '</div><div class="fb">';
+      for (var e = 0; e < row.exact; e++) { h += '<span class="dot"></span>'; }
+      for (var m = 0; m < row.misplaced; m++) { h += '<span class="dot white"></span>'; }
+      if (row.exact === 0 && row.misplaced === 0) { h += '<small>no match</small>'; }
+      h += '</div></div>';
+    }
+    historyEl.innerHTML = h;
+    historyEl.scrollTop = historyEl.scrollHeight;
+    leftEl.textContent = String(guessesLeft);
+  }
+
+  function addColor(c) {
+    if (over) { return; }
+    if (current.length >= LENGTH) { msgEl.textContent = 'The row is full — press Guess, or tap a slot to remove a colour.'; return; }
+    if (current.indexOf(c) !== -1) { msgEl.textContent = COLORS[c] + ' is already in this guess — colours cannot repeat.'; return; }
+    current.push(c);
+    msgEl.textContent = 'Tap another colour, or press Guess when the row has four.';
+    render();
+  }
+
+  function removeSlot(i) {
+    if (over) { return; }
+    if (i < current.length) { current.splice(i, 1); render(); }
+  }
+
+  function submit() {
+    if (over) { return; }
+    if (current.length !== LENGTH) { msgEl.textContent = 'Fill all four slots before guessing.'; return; }
+    var result = evaluate(current);
+    history.push({ guess: current.slice(), exact: result.exact, misplaced: result.misplaced });
+    guessesLeft--;
+    if (result.exact === LENGTH) {
+      over = true;
+      msgEl.className = 'msg ok';
+      msgEl.textContent = 'Code broken in ' + (MAX_GUESSES - guessesLeft) + ' guesses! Press New game to play again.';
+    } else if (guessesLeft === 0) {
+      over = true;
+      msgEl.className = 'msg';
+      msgEl.textContent = 'Out of guesses. The code was ' + secret.map(function (c) { return COLORS[c]; }).join(', ') + '. Press New game.';
+    } else {
+      msgEl.className = 'msg';
+      msgEl.textContent = result.exact + ' right place, ' + result.misplaced + ' right colour in the wrong place.';
+    }
+    current = [];
+    render();
+  }
+
+  paletteEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-color') !== null) {
+      addColor(parseInt(t.getAttribute('data-color'), 10));
+    }
+  });
+  slotsEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var slot = t.closest('.slot');
+    if (slot) { removeSlot(parseInt(slot.getAttribute('data-slot'), 10)); }
+  });
+  document.getElementById('guess').addEventListener('click', submit);
+  document.getElementById('clear').addEventListener('click', function () { if (!over) { current = []; render(); } });
+  document.getElementById('newGame').addEventListener('click', newGame);
+
+  newGame();
+})();
+</script>
+</body>
+</html>

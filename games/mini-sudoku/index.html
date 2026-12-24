@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mini Sudoku 6x6 — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.15rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.78rem;color:#635d86}
+  .board{width:min(86vw,360px);aspect-ratio:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:2px;background:#2b2a6b;padding:3px;border-radius:14px;box-sizing:border-box;touch-action:manipulation}
+  .cell{border:0;border-radius:4px;background:#fff;color:#221d52;font-size:clamp(1rem,4.6vw,1.6rem);font-weight:700;cursor:pointer;padding:0;font-family:inherit}
+  .cell.given{background:#ece6fb;color:#2b2a6b;cursor:default}
+  .cell.sel{box-shadow:inset 0 0 0 3px #ff8a3d;background:#fff3e6}
+  .cell.bad{color:#c0392b;background:#ffe9e6}
+  .cell.br{border-right:3px solid #2b2a6b}
+  .cell.bb{border-bottom:3px solid #2b2a6b}
+  .pad{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(86vw,360px)}
+  .pad button{border:0;border-radius:10px;background:#2b2a6b;color:#fff;font-size:1.05rem;font-weight:800;padding:10px 0;cursor:pointer;font-family:inherit}
+  .pad button:active{background:#3d3a8f}
+  .pad button.erase{background:#f5ecdf;color:#221d52;border:1px solid #e9dccd;font-size:.8rem}
+  .bottom{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .msg{font-size:.82rem;font-weight:700;color:#a34a10;min-height:20px;text-align:center}
+  .msg.ok{color:#147a4d}
+  #newPuzzle{border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.84rem;background:#ff8a3d;color:#3a1c00}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Mini Sudoku 6×6</h1>
+    <p>Fill each row, column and 2×3 box with the numbers 1 to 6.</p>
+  </div>
+  <div class="board" id="board" role="group" aria-label="6 by 6 Sudoku board"></div>
+  <div class="pad" id="pad">
+    <button type="button" data-num="1">1</button>
+    <button type="button" data-num="2">2</button>
+    <button type="button" data-num="3">3</button>
+    <button type="button" data-num="4">4</button>
+    <button type="button" data-num="5">5</button>
+    <button type="button" data-num="6">6</button>
+    <button type="button" class="erase" data-num="0">Erase</button>
+  </div>
+  <div class="bottom"><span class="msg" id="msg">Tap a cell, then tap a number.</span><button type="button" id="newPuzzle">New puzzle</button></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var N = 6;
+  var BASE = [
+    [1, 2, 3, 4, 5, 6],
+    [4, 5, 6, 1, 2, 3],
+    [2, 3, 1, 5, 6, 4],
+    [5, 6, 4, 2, 3, 1],
+    [3, 1, 2, 6, 4, 5],
+    [6, 4, 5, 3, 1, 2]
+  ];
+  var solution = [];
+  var puzzle = [];
+  var grid = [];
+  var sel = null;
+  var solved = false;
+  var boardEl = document.getElementById('board');
+  var msgEl = document.getElementById('msg');
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function makeSolved() {
+    var digits = shuffle([1, 2, 3, 4, 5, 6]);
+    var bands = shuffle([[0, 1], [2, 3], [4, 5]]);
+    var rows = [];
+    bands.forEach(function (b) { shuffle(b.slice()).forEach(function (r) { rows.push(r); }); });
+    var stacks = shuffle([[0, 1, 2], [3, 4, 5]]);
+    var cols = [];
+    stacks.forEach(function (s) { shuffle(s.slice()).forEach(function (c) { cols.push(c); }); });
+    var g = [];
+    for (var r = 0; r < N; r++) {
+      var row = [];
+      for (var c = 0; c < N; c++) { row.push(digits[BASE[rows[r]][cols[c]] - 1]); }
+      g.push(row);
+    }
+    return g;
+  }
+
+  function validAt(g, r, c, v) {
+    for (var i = 0; i < N; i++) {
+      if (g[r][i] === v || g[i][c] === v) { return false; }
+    }
+    var br = Math.floor(r / 2) * 2;
+    var bc = Math.floor(c / 3) * 3;
+    for (var rr = br; rr < br + 2; rr++) {
+      for (var cc = bc; cc < bc + 3; cc++) { if (g[rr][cc] === v) { return false; } }
+    }
+    return true;
+  }
+
+  function countSolutions(g, limit) {
+    var r = -1, c = -1;
+    for (var i = 0; i < 36; i++) {
+      var rr = Math.floor(i / 6), cc = i % 6;
+      if (g[rr][cc] === 0) { r = rr; c = cc; break; }
+    }
+    if (r === -1) { return 1; }
+    var count = 0;
+    for (var v = 1; v <= 6; v++) {
+      if (validAt(g, r, c, v)) {
+        g[r][c] = v;
+        count += countSolutions(g, limit - count);
+        g[r][c] = 0;
+        if (count >= limit) { break; }
+      }
+    }
+    return count;
+  }
+
+  function copy(g) { return g.map(function (row) { return row.slice(); }); }
+
+  function digPuzzle(sol) {
+    var p = copy(sol);
+    var cells = [];
+    var i;
+    for (i = 0; i < 36; i++) { cells.push(i); }
+    shuffle(cells);
+    var removed = 0;
+    var target = 20;
+    for (i = 0; i < cells.length && removed < target; i++) {
+      var r = Math.floor(cells[i] / 6), c = cells[i] % 6;
+      var keep = p[r][c];
+      p[r][c] = 0;
+      var trial = copy(p);
+      if (countSolutions(trial, 2) === 1) { removed++; }
+      else { p[r][c] = keep; }
+    }
+    return p;
+  }
+
+  function newPuzzle() {
+    solution = makeSolved();
+    puzzle = digPuzzle(solution);
+    grid = copy(puzzle);
+    sel = null;
+    solved = false;
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Tap a cell, then tap a number.';
+    render();
+  }
+
+  function conflicts() {
+    var bad = {};
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var v = grid[r][c];
+        if (!v) { continue; }
+        var i;
+        for (i = 0; i < N; i++) {
+          if (i !== c && grid[r][i] === v) { bad[r + ',' + c] = true; bad[r + ',' + i] = true; }
+          if (i !== r && grid[i][c] === v) { bad[r + ',' + c] = true; bad[i + ',' + c] = true; }
+        }
+        var br = Math.floor(r / 2) * 2, bc = Math.floor(c / 3) * 3;
+        for (var rr = br; rr < br + 2; rr++) {
+          for (var cc = bc; cc < bc + 3; cc++) {
+            if ((rr !== r || cc !== c) && grid[rr][cc] === v) { bad[r + ',' + c] = true; bad[rr + ',' + cc] = true; }
+          }
+        }
+      }
+    }
+    return bad;
+  }
+
+  function filledCount() {
+    var n = 0;
+    for (var r = 0; r < N; r++) { for (var c = 0; c < N; c++) { if (grid[r][c]) { n++; } } }
+    return n;
+  }
+
+  function render() {
+    var bad = conflicts();
+    var html = '';
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var v = grid[r][c];
+        var cls = 'cell';
+        if (puzzle[r][c]) { cls += ' given'; }
+        if (sel && sel[0] === r && sel[1] === c) { cls += ' sel'; }
+        if (bad[r + ',' + c]) { cls += ' bad'; }
+        if (c === 2) { cls += ' br'; }
+        if (r % 2 === 1 && r !== 5) { cls += ' bb'; }
+        html += '<button type="button" class="' + cls + '" data-r="' + r + '" data-c="' + c + '" aria-label="Row ' + (r + 1) + ' column ' + (c + 1) + (v ? ', ' + v : ', empty') + '">' + (v ? v : '') + '</button>';
+      }
+    }
+    boardEl.innerHTML = html;
+  }
+
+  function place(n) {
+    if (solved || !sel) { return; }
+    var r = sel[0], c = sel[1];
+    if (puzzle[r][c]) { return; }
+    grid[r][c] = n;
+    render();
+    if (filledCount() === 36 && Object.keys(conflicts()).length === 0) {
+      solved = true;
+      msgEl.className = 'msg ok';
+      msgEl.textContent = 'Solved! Press New puzzle for a fresh board.';
+    } else if (n !== 0) {
+      msgEl.className = 'msg';
+      msgEl.textContent = 'Keep going — ' + filledCount() + ' of 36 cells filled.';
+    }
+  }
+
+  boardEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var btn = t.closest('.cell');
+    if (!btn) { return; }
+    sel = [parseInt(btn.getAttribute('data-r'), 10), parseInt(btn.getAttribute('data-c'), 10)];
+    render();
+  });
+  document.getElementById('pad').addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-num') !== null) {
+      place(parseInt(t.getAttribute('data-num'), 10));
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key >= '1' && ev.key <= '6') { place(parseInt(ev.key, 10)); }
+    else if (ev.key === 'Backspace' || ev.key === 'Delete' || ev.key === '0') { place(0); }
+  });
+  document.getElementById('newPuzzle').addEventListener('click', newPuzzle);
+
+  newPuzzle();
+})();
+</script>
+</body>
+</html>

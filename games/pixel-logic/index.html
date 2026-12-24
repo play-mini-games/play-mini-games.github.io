@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pixel Logic — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.15rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.78rem;color:#635d86}
+  .picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .picks button{border:1px solid #e9dccd;background:#fff;color:#221d52;border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .picks button.on{background:#2b2a6b;color:#fff;border-color:#2b2a6b}
+  .board{display:grid;grid-template-columns:48px repeat(5,1fr);grid-template-rows:48px repeat(5,1fr);gap:3px;background:#2b2a6b;padding:3px;border-radius:14px;width:min(86vw,360px);aspect-ratio:1;box-sizing:border-box;touch-action:manipulation}
+  .clue{background:#2b2a6b;color:#fff;font-size:.74rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:4px;line-height:1.1;padding:1px}
+  .clue span{padding:1px 2px;border-radius:3px}
+  .clue span.done{background:#ff8a3d;color:#3a1c00}
+  .clue.corner{background:#1f1e52}
+  .cell{border:0;border-radius:4px;background:#fff;cursor:pointer;padding:0;font-size:1rem;font-weight:800;font-family:inherit;color:#b9b0a2;display:flex;align-items:center;justify-content:center}
+  .cell.fill{background:#2b2a6b;box-shadow:inset 0 0 0 3px #3d3a8f}
+  .cell.x{background:#f5ecdf;color:#a89a88}
+  .bottom{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .msg{font-size:.82rem;font-weight:700;color:#a34a10;min-height:20px;text-align:center}
+  .msg.ok{color:#147a4d}
+  #clear{border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.84rem;background:#f5ecdf;color:#221d52;border:1px solid #e9dccd}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Pixel Logic</h1>
+    <p>Tap a cell to fill it, tap again to mark it with an X, tap a third time to clear.</p>
+  </div>
+  <div class="picks" id="picks"></div>
+  <div class="board" id="board" role="group" aria-label="Nonogram 5 by 5 board"></div>
+  <div class="bottom"><span class="msg" id="msg">Match the row and column clues to reveal the picture.</span><button type="button" id="clear">Clear grid</button></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var PUZZLES = [
+    { name: 'Heart', rows: ['01010', '11111', '11111', '01110', '00100'] },
+    { name: 'Diamond', rows: ['00100', '01110', '11111', '01110', '00100'] },
+    { name: 'House', rows: ['00100', '01110', '11111', '10101', '11111'] },
+    { name: 'Plus', rows: ['00100', '00100', '11111', '00100', '00100'] }
+  ];
+  var N = 5;
+  var puzzleIndex = 0;
+  var state = [];
+  var solved = false;
+  var boardEl = document.getElementById('board');
+  var picksEl = document.getElementById('picks');
+  var msgEl = document.getElementById('msg');
+
+  function runs(line, filledTest) {
+    var out = [], count = 0;
+    for (var i = 0; i < line.length; i++) {
+      if (filledTest(line[i])) { count++; }
+      else if (count > 0) { out.push(count); count = 0; }
+    }
+    if (count > 0) { out.push(count); }
+    return out.length ? out : [0];
+  }
+  function rowSolution(r) { return PUZZLES[puzzleIndex].rows[r].split('').map(function (ch) { return ch === '1'; }); }
+  function colSolution(c) {
+    var arr = [];
+    for (var r = 0; r < N; r++) { arr.push(rowSolution(r)[c]); }
+    return arr;
+  }
+  function rowState(r) {
+    var arr = [];
+    for (var c = 0; c < N; c++) { arr.push(state[r * N + c] === 1); }
+    return arr;
+  }
+  function colState(c) {
+    var arr = [];
+    for (var r = 0; r < N; r++) { arr.push(state[r * N + c] === 1); }
+    return arr;
+  }
+  function same(a, b) { return a.join(',') === b.join(','); }
+
+  function loadPuzzle(i) {
+    puzzleIndex = i;
+    state = [];
+    for (var k = 0; k < N * N; k++) { state.push(0); }
+    solved = false;
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Match the row and column clues to reveal the picture.';
+    render();
+  }
+
+  function checkSolved() {
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var want = rowSolution(r)[c];
+        var isFill = state[r * N + c] === 1;
+        if (want !== isFill) { return false; }
+      }
+    }
+    return true;
+  }
+
+  function render() {
+    var p = PUZZLES[puzzleIndex];
+    var html = '<div class="clue corner" aria-hidden="true"></div>';
+    var c, r, i;
+    for (c = 0; c < N; c++) {
+      var cc = runs(colSolution(c), function (v) { return v; });
+      var curCol = runs(colState(c), function (v) { return v; });
+      var doneC = same(cc, curCol);
+      html += '<div class="clue" aria-label="Column ' + (c + 1) + ' clues ' + cc.join(' ') + '">';
+      for (i = 0; i < cc.length; i++) { html += '<span class="' + (doneC ? 'done' : '') + '">' + cc[i] + '</span>'; }
+      html += '</div>';
+    }
+    for (r = 0; r < N; r++) {
+      var rc = runs(rowSolution(r), function (v) { return v; });
+      var curRow = runs(rowState(r), function (v) { return v; });
+      var doneR = same(rc, curRow);
+      html += '<div class="clue" aria-label="Row ' + (r + 1) + ' clues ' + rc.join(' ') + '">';
+      for (i = 0; i < rc.length; i++) { html += '<span class="' + (doneR ? 'done' : '') + '">' + rc[i] + '</span>'; }
+      html += '</div>';
+      for (c = 0; c < N; c++) {
+        var v = state[r * N + c];
+        var cls = 'cell' + (v === 1 ? ' fill' : (v === 2 ? ' x' : ''));
+        var label = v === 1 ? 'filled' : (v === 2 ? 'marked X' : 'empty');
+        html += '<button type="button" class="' + cls + '" data-i="' + (r * N + c) + '" aria-label="Row ' + (r + 1) + ' column ' + (c + 1) + ', ' + label + '">' + (v === 2 ? '✕' : '') + '</button>';
+      }
+    }
+    boardEl.innerHTML = html;
+    var picks = '';
+    for (i = 0; i < PUZZLES.length; i++) {
+      picks += '<button type="button" data-p="' + i + '" class="' + (i === puzzleIndex ? 'on' : '') + '">' + PUZZLES[i].name + '</button>';
+    }
+    picksEl.innerHTML = picks;
+  }
+
+  function tap(i) {
+    if (solved) { return; }
+    state[i] = (state[i] + 1) % 3;
+    render();
+    if (checkSolved()) {
+      solved = true;
+      msgEl.className = 'msg ok';
+      msgEl.textContent = 'Picture complete: ' + PUZZLES[puzzleIndex].name + '! Pick another puzzle above.';
+    } else if (state[i] === 1 || state[i] === 2) {
+      msgEl.className = 'msg';
+      msgEl.textContent = 'Clues turn orange when a row or column matches its numbers.';
+    }
+  }
+
+  boardEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var btn = t.closest('.cell');
+    if (btn) { tap(parseInt(btn.getAttribute('data-i'), 10)); }
+  });
+  picksEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-p') !== null) {
+      loadPuzzle(parseInt(t.getAttribute('data-p'), 10));
+    }
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    var keep = puzzleIndex;
+    loadPuzzle(keep);
+  });
+
+  loadPuzzle(0);
+})();
+</script>
+</body>
+</html>

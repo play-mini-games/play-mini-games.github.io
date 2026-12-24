@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fifteen Slide — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.15rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.78rem;color:#635d86}
+  .stats{display:flex;gap:18px;font-size:.85rem;color:#635d86}
+  .stats b{color:#221d52}
+  .board{width:min(86vw,360px);max-height:56vh;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px;background:#2b2a6b;padding:5px;border-radius:16px;box-sizing:border-box;touch-action:manipulation}
+  .tile{border:0;border-radius:10px;background:#fff;color:#221d52;font-size:clamp(1rem,4.4vw,1.6rem);font-weight:800;cursor:pointer;font-family:inherit;padding:0;box-shadow:inset 0 -4px 0 rgba(43,42,107,.18);transition:transform .08s}
+  .tile:active{transform:scale(.96)}
+  .tile.blank{background:rgba(255,255,255,.08);box-shadow:none;cursor:default}
+  .tile.ok{background:#ffe4cf;color:#8a3b00}
+  .bottom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .dpad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}
+  .dpad button{border:0;border-radius:10px;background:#2b2a6b;color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .dpad button.spacer{visibility:hidden}
+  #shuffle{border:0;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.86rem;background:#ff8a3d;color:#3a1c00}
+  .msg{min-height:20px;font-size:.82rem;font-weight:700;color:#a34a10;text-align:center}
+  .msg.ok{color:#147a4d}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Fifteen Slide</h1>
+    <p>Slide the numbered tiles into order from 1 to 15, with the empty square at the end.</p>
+  </div>
+  <div class="stats"><span>Moves: <b id="moves">0</b></span><span>Status: <b id="status">Ready</b></span></div>
+  <div class="board" id="board" role="group" aria-label="Sliding tile puzzle board"></div>
+  <div class="bottom">
+    <div class="dpad" aria-label="Slide controls">
+      <button type="button" class="spacer" tabindex="-1" aria-hidden="true"></button>
+      <button type="button" data-move="up" aria-label="Slide tile up">▲</button>
+      <button type="button" class="spacer" tabindex="-1" aria-hidden="true"></button>
+      <button type="button" data-move="left" aria-label="Slide tile left">◀</button>
+      <button type="button" data-move="down" aria-label="Slide tile down">▼</button>
+      <button type="button" data-move="right" aria-label="Slide tile right">▶</button>
+    </div>
+    <button type="button" id="shuffle">New shuffle</button>
+  </div>
+  <div class="msg" id="msg">Click a tile next to the empty square, or use the arrow keys.</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var N = 4;
+  var tiles = [];
+  var blank = 15;
+  var moves = 0;
+  var solved = false;
+  var boardEl = document.getElementById('board');
+  var movesEl = document.getElementById('moves');
+  var statusEl = document.getElementById('status');
+  var msgEl = document.getElementById('msg');
+
+  function solvedOrder() {
+    var a = [];
+    for (var i = 1; i < N * N; i++) { a.push(i); }
+    a.push(0);
+    return a;
+  }
+
+  function isSolved() {
+    for (var i = 0; i < N * N - 1; i++) { if (tiles[i] !== i + 1) { return false; } }
+    return tiles[N * N - 1] === 0;
+  }
+
+  function neighbors(i) {
+    var r = Math.floor(i / N), c = i % N, out = [];
+    if (r > 0) { out.push(i - N); }
+    if (r < N - 1) { out.push(i + N); }
+    if (c > 0) { out.push(i - 1); }
+    if (c < N - 1) { out.push(i + 1); }
+    return out;
+  }
+
+  function shuffleBoard() {
+    tiles = solvedOrder();
+    blank = N * N - 1;
+    var last = -1;
+    for (var k = 0; k < 400; k++) {
+      var opts = neighbors(blank).filter(function (x) { return x !== last; });
+      var pick = opts[Math.floor(Math.random() * opts.length)];
+      tiles[blank] = tiles[pick];
+      tiles[pick] = 0;
+      last = blank;
+      blank = pick;
+    }
+    moves = 0;
+    solved = false;
+    statusEl.textContent = 'Ready';
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Click a tile next to the empty square, or use the arrow keys.';
+    if (isSolved()) { shuffleBoard(); return; }
+    render();
+  }
+
+  function trySwap(i) {
+    if (solved) { return; }
+    var r1 = Math.floor(i / N), c1 = i % N, r2 = Math.floor(blank / N), c2 = blank % N;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) {
+      msgEl.textContent = 'That tile is not next to the empty square.';
+      return;
+    }
+    moveTile(i);
+  }
+
+  function moveTile(i) {
+    tiles[blank] = tiles[i];
+    tiles[i] = 0;
+    blank = i;
+    moves++;
+    render();
+    if (isSolved()) {
+      solved = true;
+      statusEl.textContent = 'Solved';
+      msgEl.className = 'msg ok';
+      msgEl.textContent = 'Solved in ' + moves + ' moves! Press New shuffle to go again.';
+    }
+  }
+
+  function slideDir(dir) {
+    if (solved) { return; }
+    var r = Math.floor(blank / N), c = blank % N;
+    var target = -1;
+    if (dir === 'up' && r > 0) { target = blank - N; }
+    if (dir === 'down' && r < N - 1) { target = blank + N; }
+    if (dir === 'left' && c > 0) { target = blank - 1; }
+    if (dir === 'right' && c < N - 1) { target = blank + 1; }
+    if (target >= 0) { moveTile(target); }
+  }
+
+  function render() {
+    var html = '';
+    for (var i = 0; i < N * N; i++) {
+      var v = tiles[i];
+      if (v === 0) {
+        html += '<div class="tile blank" aria-hidden="true"></div>';
+      } else {
+        var ok = v === i + 1;
+        html += '<button type="button" class="tile' + (ok ? ' ok' : '') + '" data-i="' + i + '" aria-label="Tile ' + v + '">' + v + '</button>';
+      }
+    }
+    boardEl.innerHTML = html;
+    movesEl.textContent = String(moves);
+  }
+
+  boardEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var btn = t.closest('.tile[data-i]');
+    if (btn) { trySwap(parseInt(btn.getAttribute('data-i'), 10)); }
+  });
+  document.getElementById('app').addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-move')) {
+      slideDir(t.getAttribute('data-move'));
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    var map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+    var dir = map[ev.key] || map[ev.key && ev.key.toLowerCase()];
+    if (dir) { ev.preventDefault(); slideDir(dir); }
+  });
+  document.getElementById('shuffle').addEventListener('click', shuffleBoard);
+
+  shuffleBoard();
+})();
+</script>
+</body>
+</html>

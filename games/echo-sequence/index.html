@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Echo Sequence — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.15rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.8rem;color:#635d86}
+  .stats{display:flex;gap:18px;font-size:.85rem;color:#635d86}
+  .stats b{color:#221d52}
+  .pads{width:min(86vw,360px);max-height:56vh;aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;touch-action:manipulation}
+  .pad{border:0;border-radius:20px;cursor:pointer;position:relative;opacity:.55;transition:opacity .1s, transform .08s, box-shadow .1s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);padding:0}
+  .pad span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;color:rgba(255,255,255,.92)}
+  .pad[data-p="0"]{background:#2b2a6b}
+  .pad[data-p="1"]{background:#ff8a3d}
+  .pad[data-p="2"]{background:#1f9d6b}
+  .pad[data-p="3"]{background:#b02a6b}
+  .pad.lit{opacity:1;transform:scale(1.035);box-shadow:0 0 26px rgba(255,138,61,.85), inset 0 -6px 0 rgba(0,0,0,.18)}
+  .pad:active{transform:scale(.97)}
+  .msg{min-height:22px;font-size:.88rem;font-weight:700;color:#a34a10;text-align:center}
+  .msg.ok{color:#147a4d}
+  #start{border:0;border-radius:999px;padding:11px 26px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.92rem;background:#2b2a6b;color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Echo Sequence</h1>
+    <p>Watch the lights, then tap the pads in the same order.</p>
+  </div>
+  <div class="stats"><span>Round: <b id="round">0</b></span><span>Best: <b id="best">0</b></span></div>
+  <div class="pads" id="pads" role="group" aria-label="Four light pads">
+    <button type="button" class="pad" data-p="0" aria-label="Pad 1"><span>1</span></button>
+    <button type="button" class="pad" data-p="1" aria-label="Pad 2"><span>2</span></button>
+    <button type="button" class="pad" data-p="3" aria-label="Pad 4"><span>4</span></button>
+    <button type="button" class="pad" data-p="2" aria-label="Pad 3"><span>3</span></button>
+  </div>
+  <div class="msg" id="msg">Press Start to see the first light.</div>
+  <button type="button" id="start">Start</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  var padsEl = document.getElementById('pads');
+  var pads = Array.prototype.slice.call(padsEl.querySelectorAll('.pad'));
+  var byIndex = [];
+  pads.forEach(function (el) { byIndex[parseInt(el.getAttribute('data-p'), 10)] = el; });
+  var msgEl = document.getElementById('msg');
+  var roundEl = document.getElementById('round');
+  var bestEl = document.getElementById('best');
+  var startBtn = document.getElementById('start');
+  var seq = [];
+  var inputIdx = 0;
+  var showing = false;
+  var gameOn = false;
+  var best = 0;
+  var timers = [];
+  var audioCtx = null;
+  var FREQ = [261.6, 329.6, 392.0, 523.3];
+
+  try { best = parseInt(window.localStorage.getItem('mindmint_echo_best') || '0', 10) || 0; } catch (e) { best = 0; }
+  bestEl.textContent = String(best);
+
+  function clearTimers() {
+    timers.forEach(function (t) { clearTimeout(t); });
+    timers = [];
+  }
+
+  function beep(i) {
+    try {
+      if (!audioCtx) {
+        var Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) { return; }
+        audioCtx = new Ctor();
+      }
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = FREQ[i] || 330;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.16);
+    } catch (e) {}
+  }
+
+  function setLit(i, on) {
+    var el = byIndex[i];
+    if (!el) { return; }
+    if (on) { el.classList.add('lit'); } else { el.classList.remove('lit'); }
+  }
+
+  function flash(i) {
+    setLit(i, true);
+    beep(i);
+    timers.push(setTimeout(function () { setLit(i, false); }, 160));
+  }
+
+  function playSequence() {
+    showing = true;
+    inputIdx = 0;
+    var speed = Math.max(360, 720 - seq.length * 26);
+    for (var k = 0; k < seq.length; k++) {
+      (function (idx) {
+        timers.push(setTimeout(function () {
+          setLit(seq[idx], true);
+          beep(seq[idx]);
+          timers.push(setTimeout(function () { setLit(seq[idx], false); }, Math.round(speed * 0.56)));
+        }, idx * speed));
+      })(k);
+    }
+    timers.push(setTimeout(function () {
+      showing = false;
+      msgEl.className = 'msg';
+      msgEl.textContent = 'Your turn: repeat ' + seq.length + ' light' + (seq.length > 1 ? 's' : '') + '.';
+    }, seq.length * speed + 140));
+  }
+
+  function startRound() {
+    inputIdx = 0;
+    seq.push(Math.floor(Math.random() * 4));
+    roundEl.textContent = String(seq.length);
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Watch the sequence…';
+    playSequence();
+  }
+
+  function startGame() {
+    clearTimers();
+    seq = [];
+    gameOn = true;
+    startBtn.textContent = 'Restart';
+    pads.forEach(function (el) { el.classList.remove('lit'); });
+    startRound();
+  }
+
+  function tapPad(i) {
+    if (!gameOn || showing) { return; }
+    flash(i);
+    if (seq[inputIdx] === i) {
+      inputIdx++;
+      if (inputIdx === seq.length) {
+        gameOn = false;
+        if (seq.length > best) {
+          best = seq.length;
+          bestEl.textContent = String(best);
+          try { window.localStorage.setItem('mindmint_echo_best', String(best)); } catch (e) {}
+        }
+        msgEl.className = 'msg ok';
+        msgEl.textContent = 'Correct! Round ' + seq.length + ' complete.';
+        gameOn = false;
+        timers.push(setTimeout(function () { gameOn = true; startRound(); }, 850));
+      }
+    } else {
+      gameOn = false;
+      showing = false;
+      clearTimers();
+      pads.forEach(function (el) { el.classList.remove('lit'); });
+      msgEl.className = 'msg';
+      msgEl.textContent = 'Not quite — the sequence was ' + seq.length + ' light' + (seq.length > 1 ? 's' : '') + '. Press Restart to try again.';
+      startBtn.textContent = 'Restart';
+    }
+  }
+
+  padsEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var pad = t.closest('.pad');
+    if (pad) { tapPad(parseInt(pad.getAttribute('data-p'), 10)); }
+  });
+  startBtn.addEventListener('click', startGame);
+
+})();
+</script>
+</body>
+</html>

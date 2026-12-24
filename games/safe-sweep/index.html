@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Safe Sweep — playable game</title>
+<style>
+  html,body{margin:0;height:100%;background:#fbf6ef;color:#221d52;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;box-sizing:border-box}
+  .head{text-align:center}
+  .head h1{margin:0 0 2px;font-size:1.12rem;color:#2b2a6b}
+  .head p{margin:0;font-size:.76rem;color:#635d86}
+  .hud{width:min(94vw,420px);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.84rem;color:#635d86}
+  .hud b{color:#221d52}
+  .hud button{border:0;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.8rem}
+  #flagMode{background:#f5ecdf;color:#221d52;border:1px solid #e9dccd}
+  #flagMode.on{background:#ff8a3d;color:#3a1c00;border-color:#ff8a3d}
+  #newGame{background:#2b2a6b;color:#fff}
+  .board{width:min(94vw,420px);max-height:60vh;aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);gap:2px;background:#d9ccb9;padding:3px;border-radius:12px;box-sizing:border-box;touch-action:manipulation}
+  .cell{border:0;border-radius:4px;background:#f5ecdf;color:#221d52;font-weight:800;font-size:clamp(.7rem,2.9vw,1rem);cursor:pointer;padding:0;font-family:inherit;display:flex;align-items:center;justify-content:center}
+  .cell.rev{background:#fff;cursor:default}
+  .cell.mine{background:#ffd6cf;color:#c0392b}
+  .cell.flag{background:#ffe4cf;color:#a34a10}
+  .cell.n1{color:#1d4ed8}.cell.n2{color:#15803d}.cell.n3{color:#b91c1c}.cell.n4{color:#6d28d9}.cell.n5{color:#92400e}.cell.n6{color:#0e7490}.cell.n7{color:#374151}.cell.n8{color:#9f1239}
+  .msg{min-height:20px;font-size:.82rem;font-weight:700;color:#a34a10;text-align:center}
+  .msg.ok{color:#147a4d}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>Safe Sweep</h1>
+    <p>Reveal every safe square. Numbers show how many mines touch that cell.</p>
+  </div>
+  <div class="hud">
+    <span>Mines: <b id="mines">10</b></span>
+    <span>Time: <b id="time">0</b>s</span>
+    <button type="button" id="flagMode" aria-pressed="false">Flag mode: off</button>
+    <button type="button" id="newGame">New game</button>
+  </div>
+  <div class="board" id="board" role="group" aria-label="Minesweeper board 9 by 9"></div>
+  <div class="msg" id="msg">Your first tap is always safe.</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var ROWS = 9, COLS = 9, MINES = 10;
+  var cells = [];
+  var placed = false;
+  var dead = false;
+  var won = false;
+  var flagMode = false;
+  var flags = 0;
+  var revealed = 0;
+  var seconds = 0;
+  var timer = null;
+  var boardEl = document.getElementById('board');
+  var minesEl = document.getElementById('mines');
+  var timeEl = document.getElementById('time');
+  var flagBtn = document.getElementById('flagMode');
+  var msgEl = document.getElementById('msg');
+
+  function idx(r, c) { return r * COLS + c; }
+  function inBounds(r, c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS; }
+
+  function newGame() {
+    cells = [];
+    for (var i = 0; i < ROWS * COLS; i++) { cells.push({ mine: false, rev: false, flag: false, n: 0 }); }
+    placed = false; dead = false; won = false; flags = 0; revealed = 0; seconds = 0;
+    if (timer) { clearInterval(timer); timer = null; }
+    timeEl.textContent = '0';
+    minesEl.textContent = String(MINES);
+    msgEl.className = 'msg';
+    msgEl.textContent = 'Your first tap is always safe.';
+    render();
+  }
+
+  function startTimer() {
+    if (timer) { return; }
+    timer = setInterval(function () {
+      if (dead || won) { return; }
+      seconds++;
+      timeEl.textContent = String(seconds);
+    }, 1000);
+  }
+
+  function placeMines(safeR, safeC) {
+    var forbidden = {};
+    for (var dr = -1; dr <= 1; dr++) {
+      for (var dc = -1; dc <= 1; dc++) {
+        if (inBounds(safeR + dr, safeC + dc)) { forbidden[idx(safeR + dr, safeC + dc)] = true; }
+      }
+    }
+    var pool = [];
+    for (var i = 0; i < ROWS * COLS; i++) { if (!forbidden[i]) { pool.push(i); } }
+    for (var k = pool.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1));
+      var t = pool[k]; pool[k] = pool[j]; pool[j] = t;
+    }
+    for (var m = 0; m < MINES; m++) { cells[pool[m]].mine = true; }
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        if (cells[idx(r, c)].mine) { continue; }
+        var count = 0;
+        for (var a = -1; a <= 1; a++) {
+          for (var b = -1; b <= 1; b++) {
+            if (inBounds(r + a, c + b) && cells[idx(r + a, c + b)].mine) { count++; }
+          }
+        }
+        cells[idx(r, c)].n = count;
+      }
+    }
+    placed = true;
+  }
+
+  function open(r, c) {
+    if (!inBounds(r, c)) { return; }
+    var cell = cells[idx(r, c)];
+    if (cell.rev || cell.flag) { return; }
+    cell.rev = true;
+    revealed++;
+    if (cell.mine) {
+      dead = true;
+      msgEl.className = 'msg';
+      msgEl.textContent = 'Boom! You hit a mine. Press New game to try again.';
+      return;
+    }
+    if (cell.n === 0) {
+      for (var a = -1; a <= 1; a++) {
+        for (var b = -1; b <= 1; b++) {
+          if (a !== 0 || b !== 0) { open(r + a, c + b); }
+        }
+      }
+    }
+  }
+
+  function reveal(r, c) {
+    if (dead || won) { return; }
+    var cell = cells[idx(r, c)];
+    if (cell.flag || cell.rev) { return; }
+    if (!placed) { placeMines(r, c); startTimer(); }
+    open(r, c);
+    if (!dead && revealed === ROWS * COLS - MINES) {
+      won = true;
+      msgEl.className = 'msg ok';
+      msgEl.textContent = 'Board cleared in ' + seconds + ' seconds! Press New game for another.';
+    }
+    render();
+  }
+
+  function toggleFlag(r, c) {
+    if (dead || won) { return; }
+    var cell = cells[idx(r, c)];
+    if (cell.rev) { return; }
+    cell.flag = !cell.flag;
+    flags += cell.flag ? 1 : -1;
+    minesEl.textContent = String(MINES - flags);
+    render();
+  }
+
+  function render() {
+    var html = '';
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var cell = cells[idx(r, c)];
+        var cls = 'cell';
+        var text = '';
+        if (cell.rev) {
+          cls += ' rev';
+          if (cell.mine) { cls += ' mine'; text = '✹'; }
+          else if (cell.n > 0) { cls += ' n' + cell.n; text = String(cell.n); }
+        } else if (cell.flag) {
+          cls += ' flag'; text = '⚑';
+        } else if (dead && cell.mine) {
+          cls += ' mine'; text = '✹';
+        }
+        html += '<button type="button" class="' + cls + '" data-r="' + r + '" data-c="' + c + '" aria-label="Row ' + (r + 1) + ' column ' + (c + 1) + '">' + text + '</button>';
+      }
+    }
+    boardEl.innerHTML = html;
+  }
+
+  boardEl.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var btn = t.closest('.cell');
+    if (!btn) { return; }
+    var r = parseInt(btn.getAttribute('data-r'), 10);
+    var c = parseInt(btn.getAttribute('data-c'), 10);
+    if (flagMode) { toggleFlag(r, c); } else { reveal(r, c); }
+  });
+  boardEl.addEventListener('contextmenu', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+    var btn = t.closest('.cell');
+    if (!btn) { return; }
+    ev.preventDefault();
+    toggleFlag(parseInt(btn.getAttribute('data-r'), 10), parseInt(btn.getAttribute('data-c'), 10));
+  });
+  flagBtn.addEventListener('click', function () {
+    flagMode = !flagMode;
+    flagBtn.classList.toggle('on', flagMode);
+    flagBtn.setAttribute('aria-pressed', flagMode ? 'true' : 'false');
+    flagBtn.textContent = 'Flag mode: ' + (flagMode ? 'on' : 'off');
+  });
+  document.getElementById('newGame').addEventListener('click', newGame);
+
+  newGame();
+})();
+</script>
+</body>
+</html>
