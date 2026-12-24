@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://play-mini-games.github.io/game/pixel-logic/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#FAF7F2">
+<meta name="theme-color" content="#F3EDE2">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/site.css">
 <script>
@@ -56,27 +56,31 @@ gtag('consent', 'default', {
 
 <header class="mm-masthead">
   <div class="mm-masthead-in">
-    <button type="button" class="mm-menu-btn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
-      <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
+    <button type="button" class="mm-iconbtn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <a class="mm-wordmark" href="/">
-      <span class="mm-wordmark-dot" aria-hidden="true"></span>
+    <a class="mm-wordmark" href="/" aria-label="MindMint home">
+      <span class="mm-wordmark-mark" aria-hidden="true">M</span>
       <span class="mm-wordmark-name">MindMint</span>
     </a>
-    <nav class="mm-topnav" aria-label="Main navigation">
-      <a class="mm-toplink" href="/about/">About</a>
-      <a class="mm-toplink" href="/contact/">Contact</a>
-    </nav>
-    <a class="mm-playbtn" href="/#games">Play free</a>
+    <span class="mm-masthead-tag">The puzzle desk</span>
+    <a class="mm-iconbtn" href="/#find" aria-label="Find a puzzle" title="Find a puzzle">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </a>
+    <a class="mm-iconbtn" href="/about/" aria-label="About MindMint" title="About">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
+    </a>
   </div>
-  <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
-    <a class="mm-drawer-link" href="/#games">All puzzles</a>
-    <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
-<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
-<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Site navigation" hidden>
+    <p class="mm-drawer-title">Puzzle packs</p>
+    <a class="mm-drawer-link" href="/#games"><span class="mm-drawer-num">00</span>All puzzles</a>
+    <a class="mm-drawer-link" href="/category/number-puzzles/"><span class="mm-drawer-num">01</span>Number Puzzles</a>
+<a class="mm-drawer-link" href="/category/grid-logic/"><span class="mm-drawer-num">02</span>Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link" href="/category/memory-sequence/"><span class="mm-drawer-num">03</span>Memory &amp; Sequence</a>
 
-    <a class="mm-drawer-link" href="/about/">About</a>
-    <a class="mm-drawer-link" href="/contact/">Contact</a>
+    <p class="mm-drawer-title">The desk</p>
+    <a class="mm-drawer-link" href="/about/"><span class="mm-drawer-num">A1</span>About</a>
+    <a class="mm-drawer-link" href="/contact/"><span class="mm-drawer-num">A2</span>Contact</a>
   </nav>
 </header>
 
@@ -87,17 +91,16 @@ gtag('consent', 'default', {
 </nav>
 
 <header class="mm-gamehead">
-  <p class="mm-kicker">Grid &amp; Visual Logic · Easy to learn</p>
+  <p class="mm-kicker">Grid &amp; Visual Logic · Easy to learn · Updated 24 December 2026</p>
   <h1 class="mm-gamehead-title">Pixel Logic</h1>
   <p class="mm-gamehead-deck">Reveal tiny pixel pictures from row and column clues in four 5×5 nonograms.</p>
-  <p class="mm-gamehead-date">Updated 24 December 2026</p>
 </header>
 
-<section class="game-stage mm-stage" aria-label="Play Pixel Logic">
+<section class="game-stage mm-stage" aria-label="Play Pixel Logic" data-mm-slug="pixel-logic">
   <div class="mm-stage-bar">
     <span class="mm-stage-tag">Free to play · No download</span>
     <button type="button" class="mm-btn mm-btn-line mm-btn-sm" data-game-reload>Restart</button>
-    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/pixel-logic/index.html" target="_blank" rel="noopener">Full screen ↗</a>
+    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/pixel-logic/index.html" target="_blank" rel="noopener">Full screen <span aria-hidden="true">↗</span></a>
   </div>
   <div class="game-frame">
     <iframe src="/games/pixel-logic/index.html" title="Play Pixel Logic online" loading="eager" allowfullscreen></iframe>
@@ -156,42 +159,54 @@ gtag('consent', 'default', {
 </aside>
 
 <section class="mm-more" aria-label="Related puzzles">
-  <h2 class="mm-dept-title">More Grid &amp; Visual Logic puzzles</h2>
-  <div class="mm-wall mm-wall-more">
-    <li class="mm-card">
+  <h2 class="mm-sec-title">More Grid &amp; Visual Logic puzzles</h2>
+  <ul class="mm-shelf-list">
+    <li class="mm-card" data-mm-card data-search="Light Flip Grid Grid &amp; Visual Logic Grid Logic Flip lights and their neighbours until the whole 5×5 grid goes dark. Medium">
   <a class="mm-card-link" href="/game/light-flip-grid/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/light-flip-grid.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-card-name">Light Flip Grid</span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Light Flip Grid</span>
+      <span class="mm-card-meta">Grid &amp; Visual Logic · Medium</span>
+    </span>
   </a>
 </li>
-<li class="mm-card">
+<li class="mm-card" data-mm-card data-search="Safe Sweep Grid &amp; Visual Logic Grid Logic Clear a 9×9 minefield using logic and number clues — your first tap is always safe. Medium">
   <a class="mm-card-link" href="/game/safe-sweep/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/safe-sweep.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-card-name">Safe Sweep</span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Safe Sweep</span>
+      <span class="mm-card-meta">Grid &amp; Visual Logic · Medium</span>
+    </span>
   </a>
 </li>
-<li class="mm-card">
+<li class="mm-card" data-mm-card data-search="Fifteen Slide Grid &amp; Visual Logic Grid Logic Slide fifteen numbered tiles back into order on a solvable 4×4 tray. Medium">
   <a class="mm-card-link" href="/game/slide-fifteen/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/slide-fifteen.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-card-name">Fifteen Slide</span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Fifteen Slide</span>
+      <span class="mm-card-meta">Grid &amp; Visual Logic · Medium</span>
+    </span>
   </a>
 </li>
-<li class="mm-card">
+<li class="mm-card" data-mm-card data-search="Slide &amp; Double Number Puzzles Numbers Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer. Easy to learn">
   <a class="mm-card-link" href="/game/slide-and-double/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/slide-and-double.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-card-name">Slide &amp; Double</span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Slide &amp; Double</span>
+      <span class="mm-card-meta">Number Puzzles · Easy to learn</span>
+    </span>
   </a>
 </li>
 
-  </div>
+  </ul>
 </section>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pixel Logic", "description": "Reveal tiny pixel pictures in four 5x5 nonogram puzzles. Read the row and column clues, mark with X, and watch each line turn orange.", "url": "https://play-mini-games.github.io/game/pixel-logic/", "image": "https://play-mini-games.github.io/img/covers/pixel-logic.webp", "genre": "Grid & Visual Logic", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I read nonogram clues?", "acceptedAnswer": {"@type": "Answer", "text": "Each number is the length of a block of filled cells in that row or column, in order from left to right or top to bottom. “2 1” means two filled cells, at least one empty cell, then one filled cell."}}, {"@type": "Question", "name": "What does the X mark mean?", "acceptedAnswer": {"@type": "Answer", "text": "The X is a note to yourself that a cell is empty. Tap a cell once to fill it, again to mark it with an X, and a third time to clear it."}}, {"@type": "Question", "name": "How do I know a row is finished?", "acceptedAnswer": {"@type": "Answer", "text": "The clue numbers for that row or column turn orange when the filled cells match the clue exactly. When every clue is orange, the picture is complete."}}, {"@type": "Question", "name": "Which picture should I start with?", "acceptedAnswer": {"@type": "Answer", "text": "Diamond and Plus are the friendliest introductions. Heart has a trickier first row with two separate single cells, while House mixes short and long runs."}}]}</script>

@@ -1,8 +1,10 @@
 (function () {
   'use strict';
   var KEY = 'mindmint_consent';
+
   function getStored() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
   function store(v) { try { window.localStorage.setItem(KEY, v); } catch (e) {} }
+
   function applyConsent(choice) {
     if (typeof window.gtag !== 'function') { return; }
     var value = choice === 'all' ? 'granted' : 'denied';
@@ -13,6 +15,7 @@
       analytics_storage: value
     });
   }
+
   function initConsent() {
     var banner = document.getElementById('mm-consent');
     var stored = getStored();
@@ -33,6 +36,7 @@
       if (openBtn && banner) { banner.hidden = false; }
     });
   }
+
   function initDrawer() {
     var toggle = document.querySelector('[data-mm-drawer-toggle]');
     var drawer = document.getElementById('mm-drawer');
@@ -43,17 +47,18 @@
       toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     }
     toggle.addEventListener('click', function () { setOpen(drawer.hidden); });
-    drawer.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (t && t.closest && t.closest('a')) { setOpen(false); }
-    });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && !drawer.hidden) { setOpen(false); toggle.focus(); }
     });
-    window.addEventListener('resize', function () {
-      if (window.innerWidth >= 900 && !drawer.hidden) { setOpen(false); }
+    document.addEventListener('click', function (ev) {
+      if (drawer.hidden) { return; }
+      var t = ev.target;
+      if (!t || !t.closest) { return; }
+      if (t.closest('#mm-drawer') || t.closest('[data-mm-drawer-toggle]')) { return; }
+      setOpen(false);
     });
   }
+
   function initGameReload() {
     document.addEventListener('click', function (ev) {
       var target = ev.target;
@@ -66,7 +71,106 @@
       if (frame) { frame.src = frame.src; }
     });
   }
-  function init() { initConsent(); initDrawer(); initGameReload(); }
+
+  // --- Live "Find a game" search: substring, one-letter typos, transpositions ---
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function withinOneEdit(a, b) {
+    if (a === b) { return true; }
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) { return false; }
+    if (la === lb) {
+      var diff = 0, i;
+      for (i = 0; i < la; i++) {
+        if (a.charAt(i) !== b.charAt(i)) { diff++; }
+        if (diff > 2) { return false; }
+      }
+      if (diff === 1) { return true; }
+      // one adjacent transposition (e.g. "snaek" -> "snake")
+      var first = -1;
+      for (i = 0; i < la - 1; i++) {
+        if (a.charAt(i) === b.charAt(i)) { continue; }
+        if (first === -1 && a.charAt(i) === b.charAt(i + 1) && a.charAt(i + 1) === b.charAt(i)) {
+          first = i; i++; continue;
+        }
+        return false;
+      }
+      return first !== -1;
+    }
+    var short = la < lb ? a : b, long = la < lb ? b : a, i2 = 0, j2 = 0, skipped = 0;
+    while (i2 < short.length && j2 < long.length) {
+      if (short.charAt(i2) === long.charAt(j2)) { i2++; j2++; continue; }
+      skipped++;
+      if (skipped > 1) { return false; }
+      j2++;
+    }
+    return true;
+  }
+  function tokenMatches(tok, hay) {
+    if (hay.indexOf(tok) !== -1) { return true; }
+    if (tok.length < 3) { return false; }
+    if (hay.split(' ').some(function (w) { return w && withinOneEdit(tok, w); })) { return true; }
+    return false;
+  }
+
+  function initSearch() {
+    var input = document.querySelector('[data-mm-search]');
+    var list = document.querySelector('[data-mm-list]');
+    if (!input || !list) { return; }
+    var cards = Array.prototype.slice.call(list.querySelectorAll('[data-mm-card]'));
+    var items = cards.map(function (c) { return { el: c, hay: norm(c.getAttribute('data-search')) }; });
+    var countEl = document.querySelector('[data-mm-count]');
+    var listTitle = document.querySelector('[data-mm-list-title]');
+    var emptyEl = document.querySelector('[data-mm-empty]');
+    var clearBtn = document.querySelector('[data-mm-search-clear]');
+    var form = document.querySelector('[data-mm-search-form]');
+    var total = items.length;
+
+    function apply() {
+      var raw = input.value || '';
+      var q = norm(raw);
+      var tokens = q ? q.split(' ').filter(Boolean) : [];
+      var shown = 0;
+      items.forEach(function (item) {
+        var ok = tokens.every(function (t) { return tokenMatches(t, item.hay); });
+        item.el.hidden = !ok;
+        item.el.style.display = ok ? '' : 'none';
+        if (ok) { shown++; }
+      });
+      document.body.classList.toggle('mm-home-searching', tokens.length > 0);
+      if (clearBtn) { clearBtn.hidden = raw.length === 0; }
+      if (emptyEl) { emptyEl.hidden = shown !== 0; }
+      if (countEl) {
+        countEl.textContent = tokens.length ? ('Showing ' + shown + ' of ' + total) : (total + ' games');
+      }
+      if (listTitle) { listTitle.textContent = tokens.length ? 'Search results' : 'All puzzles'; }
+    }
+
+    input.addEventListener('input', apply);
+    if (form) { form.addEventListener('submit', function (ev) { ev.preventDefault(); }); }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+    }
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && document.activeElement === input && input.value) {
+        input.value = ''; apply();
+      }
+    });
+    function focusFromHash() {
+      if (window.location.hash !== '#find') { return; }
+      if (document.body.classList.contains('page-home')) {
+        if (input.scrollIntoView) { input.scrollIntoView({ block: 'center' }); }
+        input.focus();
+      }
+    }
+    window.addEventListener('hashchange', focusFromHash);
+    apply();
+    focusFromHash();
+  }
+
+  function init() { initConsent(); initDrawer(); initGameReload(); initSearch(); }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
