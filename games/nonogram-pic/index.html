@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Nonogram Pic — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#E3FBEF 0%,#FAF7F2 68%)}
+#ngwrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:50px 8px 10px;width:100%}
+#ngsub{font-size:.8rem;font-weight:800;color:#6C6390}
+#ngboard{display:grid;gap:3px;background:#1F1D52;padding:6px;border-radius:14px;box-shadow:0 10px 22px rgba(31,29,82,.22);width:min(90vw,52vh,350px)}
+.ngclue{display:flex;align-items:center;justify-content:center;background:#2B2A6B;color:#FFD38A;font-weight:800;font-size:clamp(.58rem,2vw,.8rem);border-radius:6px;padding:2px;line-height:1.05}
+.ngclue.col{flex-direction:column;min-height:44px}
+.ngclue.row{flex-direction:row;gap:4px;min-width:52px;min-height:36px}
+.ngcell{aspect-ratio:1;border:0;border-radius:6px;background:#F6F1E7;cursor:pointer;padding:0;font:inherit;font-size:1rem;font-weight:800;color:#C2410C;display:flex;align-items:center;justify-content:center;transition:transform .08s,background .12s}
+.ngcell:active{transform:scale(.94)}
+.ngcell.fill{background:#F59E0B}
+.ngcell.x{color:#C2410C;background:#FFF1DE}
+.ngcell.wrong{background:#FFD8D0;box-shadow:inset 0 0 0 2px #DC2626}
+.ngcell.correct{background:#16A34A}
+#ngrow{display:flex;gap:8px}
+#ngrow button{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;font-size:.78rem;cursor:pointer}
+#ngmode{background:#1F1D52;color:#fff}
+#ngcheck{background:#fff;color:#1F1D52;border:2px solid #E5DAC8}
+#ngmsg{font-size:.8rem;font-weight:800;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#ngmsg.good{color:#15803D}
+#ngmsg.bad{color:#B91C1C}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="ngwrap">
+  <div id="ngsub">Reveal the hidden picture</div>
+  <div id="ngboard"></div>
+  <div id="ngrow">
+    <button type="button" id="ngmode">Mark: Fill</button>
+    <button type="button" id="ngcheck">Check (−10)</button>
+  </div>
+  <div id="ngmsg">Row and column clues count the filled cells.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Nonogram Pic</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Nonogram Pic</h1>
+    <p>Use the row and column numbers to reveal a hidden 5×5 pixel picture. Every number tells you how many cells are filled in that line.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_nonogram-pic_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var boardEl=$('ngboard'), msgEl=$('ngmsg'), modeBtn=$('ngmode'), checkBtn=$('ngcheck'), subEl=$('ngsub');
+var PUZZLES=[
+  ['01110','11111','11111','01110','00100'],
+  ['00100','01110','11111','00100','00100'],
+  ['11011','11011','00000','10001','01110'],
+  ['00100','00100','11111','00100','00100'],
+  ['00100','01110','11111','10101','11111'],
+  ['10001','11111','11111','01110','00100']
+];
+var sol=[], marks=[], mode='fill', order=[], solvedCount=0, score=0, busy=false, puzzleIndex=0;
+function cluesFor(line){
+  var out=[], run=0;
+  for(var i=0;i<line.length;i++){
+    if(line[i]==='1') run++;
+    else if(run>0){ out.push(run); run=0; }
+  }
+  if(run>0) out.push(run);
+  return out.length?out:[0];
+}
+function newPuzzle(){
+  puzzleIndex=Math.floor(Math.random()*PUZZLES.length);
+  sol=PUZZLES[puzzleIndex].map(function(r){ return r.split(''); });
+  marks=[]; for(var r=0;r<5;r++){ marks.push([0,0,0,0,0]); }
+  busy=false; msgEl.className=''; msgEl.textContent='Row and column clues count the filled cells.'; mode='fill'; modeBtn.textContent='Mark: Fill';
+  renderNg();
+}
+function renderNg(){
+  var h='<div class="ngclue" style="background:#1F1D52"></div>';
+  for(var c=0;c<5;c++){
+    var col=''; for(var r=0;r<5;r++) col+=sol[r][c];
+    var cl=cluesFor(col);
+    h+='<div class="ngclue col">'+cl.map(function(n){return '<span>'+n+'</span>';}).join('')+'</div>';
+  }
+  for(var r2=0;r2<5;r2++){
+    var rl=cluesFor(sol[r2].join(''));
+    h+='<div class="ngclue row">'+rl.map(function(n){return '<span>'+n+'</span>';}).join('')+'</div>';
+    for(var c2=0;c2<5;c2++){
+      var m=marks[r2][c2], cls='ngcell';
+      if(m===1) cls+=' fill';
+      if(m===2) cls+=' x';
+      h+='<button type="button" class="'+cls+'" data-r="'+r2+'" data-c="'+c2+'">'+(m===2?'×':'')+'</button>';
+    }
+  }
+  boardEl.innerHTML=h;
+  boardEl.style.gridTemplateColumns='minmax(44px,auto) repeat(5,1fr)';
+  subEl.textContent='Pictures revealed: '+solvedCount;
+}
+function matches(){
+  for(var r=0;r<5;r++) for(var c=0;c<5;c++){
+    var want=sol[r][c]==='1'?1:0;
+    if((marks[r][c]===1?1:0)!==want) return false;
+  }
+  return true;
+}
+function toggle(r,c){
+  if(paused || busy) return;
+  marks[r][c] = mode==='fill' ? (marks[r][c]===1?0:1) : (marks[r][c]===2?0:2);
+  renderNg();
+  if(matches()){
+    busy=true; solvedCount++;
+    var gain=Math.max(40, 120-Object.keys({}).length);
+    gain=110;
+    score+=gain; setScore(score);
+    msgEl.className='good'; msgEl.textContent='Picture revealed! +'+gain+' points — next one incoming…';
+    var cells=boardEl.querySelectorAll('.ngcell.fill');
+    for(var i=0;i<cells.length;i++) cells[i].classList.add('correct');
+    setTimeout(function(){ newPuzzle(); }, 1300);
+  }
+}
+boardEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b || !b.getAttribute('data-r')) return;
+  toggle(Number(b.getAttribute('data-r')), Number(b.getAttribute('data-c')));
+});
+modeBtn.addEventListener('click', function(){
+  if(paused||busy) return;
+  mode = mode==='fill'?'x':'fill';
+  modeBtn.textContent = mode==='fill'?'Mark: Fill':'Mark: Cross';
+});
+checkBtn.addEventListener('click', function(){
+  if(paused||busy) return;
+  var wrong=0, cells=boardEl.querySelectorAll('.ngcell');
+  for(var i=0;i<cells.length;i++){
+    var r=Number(cells[i].getAttribute('data-r')), c=Number(cells[i].getAttribute('data-c'));
+    var want=sol[r][c]==='1';
+    var filled=marks[r][c]===1;
+    cells[i].classList.remove('wrong');
+    if(filled!==want && (marks[r][c]===1)){ cells[i].classList.add('wrong'); wrong++; }
+  }
+  if(wrong){ score=Math.max(0, score-10); setScore(score); msgEl.className='bad'; msgEl.textContent=wrong+' filled cell'+(wrong>1?'s are':' is')+' wrong (red). Score −10.'; }
+  else { msgEl.className='good'; msgEl.textContent='No wrong fills so far. Keep going!'; }
+});
+function startGame(){ score=0; setScore(0); solvedCount=0; newPuzzle(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

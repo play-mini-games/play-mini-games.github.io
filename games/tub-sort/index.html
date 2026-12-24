@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Color Tube Sort — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 20%,#FFE9D2 0%,#FAF7F2 66%)}
+#tubwrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:52px 10px 14px;width:100%}
+#tubsub{font-size:.8rem;font-weight:800;color:#7A6F92}
+#tubes{display:flex;flex-wrap:wrap;gap:clamp(6px,2vw,14px);justify-content:center;align-items:flex-end;max-width:560px}
+.tube{position:relative;width:clamp(42px,11vw,56px);height:clamp(126px,29vh,164px);border:3px solid #1F1D52;border-top:0;border-radius:0 0 22px 22px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(233,224,255,.35));display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:2px;padding:4px 4px 7px;cursor:pointer;transition:transform .14s ease,box-shadow .14s ease;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 6px 12px rgba(31,29,82,.12)}
+.tube:hover{transform:translateY(-3px)}
+.tube.sel{transform:translateY(-14px);box-shadow:0 0 0 3px #F59E0B,0 10px 18px rgba(31,29,82,.22)}
+.tube.done{border-color:#15803D;box-shadow:0 0 0 2px rgba(34,197,94,.35)}
+.ball{width:82%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 3px 3px rgba(255,255,255,.5)}
+.ball.b0{background:#EF4444}.ball.b1{background:#3B82F6}.ball.b2{background:#FACC15}.ball.b3{background:#22C55E}.ball.b4{background:#A855F7}.ball.b5{background:#FB923C}
+#tubmsg{font-size:.82rem;font-weight:700;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#tubmsg.good{color:#15803D}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="tubwrap">
+  <div id="tubsub">Moves 0 · Tubes sorted 0</div>
+  <div id="tubes" aria-label="Colour tubes"></div>
+  <div id="tubmsg">Tap a tube to pick up its top ball, then tap another tube to pour.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Color Tube Sort</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Color Tube Sort</h1>
+    <p>Pour coloured balls between tubes until every tube holds four balls of one colour. Only the same colour may be poured on top.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_tub-sort_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var tubesEl=$('tubes'), subEl=$('tubsub'), msgEl=$('tubmsg');
+var tubes=[], sel=-1, moves=0, solvedCount=0, score=0, colors=4, level=1, busy=false;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function deal(){
+  var pool=[];
+  for(var c=0;c<colors;c++) for(var k=0;k<4;k++) pool.push(c);
+  var ok=false, tries=0;
+  while(!ok && tries<40){
+    shuffle(pool); ok=true;
+    for(var c2=0;c2<colors;c2++){
+      var cnt=0; for(var i=0;i<4;i++) if(pool[c2*4+i]===c2) cnt++;
+      if(cnt>=3){ ok=false; break; }
+    }
+    tries++;
+  }
+  tubes=[];
+  for(var t=0;t<colors;t++) tubes.push(pool.slice(t*4,t*4+4));
+  tubes.push([]); tubes.push([]);
+  sel=-1; moves=0;
+}
+function isDone(t){ return t.length===4 && t[0]===t[1] && t[1]===t[2] && t[2]===t[3]; }
+function renderTubes(){
+  var h='';
+  for(var i=0;i<tubes.length;i++){
+    var cls='tube';
+    if(i===sel) cls+=' sel';
+    if(isDone(tubes[i])) cls+=' done';
+    h+='<div class="'+cls+'" data-t="'+i+'" role="button" tabindex="0" aria-label="Tube '+(i+1)+'">';
+    for(var k=0;k<tubes[i].length;k++){ h+='<span class="ball b'+tubes[i][k]+'"></span>'; }
+    h+='</div>';
+  }
+  tubesEl.innerHTML=h;
+  subEl.textContent='Moves '+moves+' · Tubes sorted '+solvedCount;
+}
+function topGroup(t){
+  if(!t.length) return 0;
+  var col=t[t.length-1], n=1;
+  for(var i=t.length-2;i>=0;i--){ if(t[i]===col) n++; else break; }
+  return n;
+}
+function allDone(){
+  for(var i=0;i<tubes.length;i++){ if(tubes[i].length && !isDone(tubes[i])) return false; }
+  return true;
+}
+function tapTube(i){
+  if(paused || busy) return;
+  if(sel===-1){
+    if(tubes[i].length && !isDone(tubes[i])){ sel=i; renderTubes(); msgEl.textContent='Now tap a tube to pour into.'; }
+    return;
+  }
+  if(sel===i){ sel=-1; renderTubes(); msgEl.textContent='Tap a tube to pick up its top ball, then tap another tube to pour.'; return; }
+  var from=tubes[sel], to=tubes[i];
+  var col=from[from.length-1];
+  if(to.length>=4 || (to.length && to[to.length-1]!==col)){
+    sel=-1; renderTubes(); msgEl.className=''; msgEl.textContent='A ball can only go onto the same colour, and a tube holds four.'; return;
+  }
+  var n=topGroup(from);
+  var space=4-to.length;
+  var moveN=Math.min(n, space);
+  for(var k=0;k<moveN;k++){ to.push(from.pop()); }
+  moves++; sel=-1; renderTubes();
+  if(allDone()){
+    var gain=100+Math.max(0, 8-moves)*15;
+    score+=gain; setScore(score); solvedCount++;
+    msgEl.className='good'; msgEl.textContent='All sorted! +'+gain+' points — next round with more colours.';
+    busy=true;
+    setTimeout(function(){
+      busy=false; colors=Math.min(6, colors+1); deal(); renderTubes();
+      msgEl.className=''; msgEl.textContent='Tap a tube to pick up its top ball, then tap another tube to pour.';
+    }, 1100);
+  } else {
+    msgEl.className=''; msgEl.textContent='Tap a tube to pick up its top ball, then tap another tube to pour.';
+  }
+}
+tubesEl.addEventListener('click', function(e){
+  var t=e.target.closest('.tube'); if(!t) return;
+  tapTube(Number(t.getAttribute('data-t')));
+});
+tubesEl.addEventListener('keydown', function(e){
+  if(e.key==='Enter' || e.key===' '){ var t=e.target.closest('.tube'); if(t){ e.preventDefault(); tapTube(Number(t.getAttribute('data-t'))); } }
+});
+function startGame(){ colors=4; score=0; setScore(0); solvedCount=0; deal(); renderTubes(); msgEl.className=''; msgEl.textContent='Tap a tube to pick up its top ball, then tap another tube to pour.'; }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

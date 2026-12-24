@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klotski Block — Free Sliding Block Puzzle | MindMint</title>
+<meta name="description" content="Play Klotski Block free: slide ten named blocks around a 4x5 board and guide the gold 2x2 block to the exit. Tap-select, arrow keys and touch pad.">
+<link rel="canonical" href="https://play-mini-games.github.io/game/klotski-block/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MindMint">
+<meta property="og:title" content="Klotski Block — Free Sliding Block Puzzle | MindMint">
+<meta property="og:description" content="Play Klotski Block free: slide ten named blocks around a 4x5 board and guide the gold 2x2 block to the exit. Tap-select, arrow keys and touch pad.">
+<meta property="og:url" content="https://play-mini-games.github.io/game/klotski-block/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#182342">
+<link rel="icon" type="image/svg+xml" href="/img/logo.svg">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ window.dataLayer.push(arguments); }
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+  functionality_storage: 'granted',
+  security_storage: 'granted',
+  wait_for_update: 500
+});
+</script>
+<script>
+(function () {
+  if (window.location.hostname !== 'play-mini-games.github.io') { return; }
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJGCBTW8VC';
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', 'G-CJGCBTW8VC');
+})();
+</script>
+<meta property="og:image" content="https://play-mini-games.github.io/img/covers/klotski-block.webp">
+</head>
+<body class="page-game">
+<a class="mm-skip" href="#main">Skip to main content</a>
+<div class="mm-consent" id="mm-consent" role="region" aria-label="Cookie choices" hidden>
+  <div class="mm-consent-in">
+    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free puzzles running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
+    <div class="mm-consent-btns">
+      <button type="button" class="mm-btn mm-btn-line" data-consent-choice="essential">Essential only</button>
+      <button type="button" class="mm-btn mm-btn-ink" data-consent-choice="all">Accept all</button>
+    </div>
+  </div>
+</div>
+
+<header class="mm-masthead">
+  <div class="mm-masthead-in">
+    <button type="button" class="mm-iconbtn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <a class="mm-wordmark" href="/" aria-label="MindMint home">
+      <span class="mm-wordmark-mark" aria-hidden="true">M</span>
+      <span class="mm-wordmark-name">MindMint</span>
+    </a>
+    <a class="mm-iconbtn" href="/#find" aria-label="Find a game" title="Find a game">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </a>
+    <a class="mm-iconbtn" href="/about/" aria-label="About MindMint" title="About">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
+    </a>
+  </div>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Site navigation" hidden>
+    <p class="mm-drawer-title">Categories</p>
+    <a class="mm-drawer-link" href="/#games"><span class="mm-drawer-label">All games</span><span class="mm-drawer-count">30</span></a>
+    <a class="mm-drawer-link" href="/category/number-puzzles/" data-mm-cat="number-puzzles"><span class="mm-drawer-label">Number Puzzles</span><span class="mm-drawer-count">10</span></a>
+<a class="mm-drawer-link" href="/category/grid-logic/" data-mm-cat="grid-logic"><span class="mm-drawer-label">Grid &amp; Visual Logic</span><span class="mm-drawer-count">13</span></a>
+<a class="mm-drawer-link" href="/category/memory-sequence/" data-mm-cat="memory-sequence"><span class="mm-drawer-label">Memory &amp; Sequence</span><span class="mm-drawer-count">7</span></a>
+
+    <p class="mm-drawer-title">Site</p>
+    <a class="mm-drawer-link" href="/about/"><span class="mm-drawer-label">About</span></a>
+    <a class="mm-drawer-link" href="/contact/"><span class="mm-drawer-label">Contact</span></a>
+  </nav>
+</header>
+
+<main id="main" class="mm-main">
+<nav class="mm-crumbs" aria-label="Breadcrumb"><a class="mm-crumb" href="/">Home</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<a class="mm-crumb" href="/category/grid-logic/">Grid &amp; Visual Logic</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<span class="mm-crumb mm-crumb-now" aria-current="page">Klotski Block</span>
+</nav>
+
+<header class="mm-gamehead">
+  <p class="mm-kicker">Grid &amp; Visual Logic · Hard · Updated 24 December 2026</p>
+  <h1 class="mm-gamehead-title">Klotski Block</h1>
+  <p class="mm-gamehead-deck">The classic Huarong Dao sliding block puzzle: shuffle named blocks a square at a time and walk the big gold block out of the bottom gate.</p>
+</header>
+
+<section class="game-stage mm-stage" aria-label="Play Klotski Block" data-mm-slug="klotski-block">
+  <div class="mm-stage-bar">
+    <span class="mm-stage-tag">Free to play · No download</span>
+    <button type="button" class="mm-btn mm-btn-line mm-btn-sm" data-game-reload>Restart</button>
+    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/klotski-block/index.html" target="_blank" rel="noopener">Full screen <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="game-frame">
+    <iframe src="/games/klotski-block/index.html" title="Play Klotski Block online" loading="eager" allowfullscreen></iframe>
+  </div>
+  <p class="mm-stage-hint">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
+</section>
+
+<article id="game-article" class="mm-article">
+<section>
+<h2>What Is Klotski Block?</h2>
+<p>Klotski Block is a faithful digital version of the classic Chinese sliding-block puzzle often called Huarong Dao. Ten wooden pieces of different sizes are packed tightly onto a small four-by-five grid, with just two empty squares to spare. Among them sits a big gold two-by-two block. Your mission is to shuffle the surrounding pieces around until the gold block can slide out through the gap marked in amber at the bottom centre of the board.</p>
+<p>The layout shown here is the most famous of all Klotski starting positions, known as Heng Dao Li Ma. One wide rosy block, four tall indigo blocks and four small green blocks almost completely fill the floor. Because pieces can only move into the two empty cells, every shuffle is a careful exercise in long-term planning. The board uses smooth slide animations, bold labels and colour-coded sizes so you can read the position instantly on a phone or a desktop screen.</p>
+</section>
+<section>
+<h2>How to Play &amp; Controls</h2>
+<p>Tap a piece to select it; the chosen block gets an outline and the move counter waits for your command. Slide it one cell at a time with the arrow keys, W A S D, or the arrow buttons beneath the board. If the destination cell is occupied or the piece would leave the board, it stays put. The Reset layout button puts every block back to the starting arrangement without losing your overall cleared count.</p>
+<table class="controls-table">
+<thead><tr><th scope="col">Input</th><th scope="col">Action</th></tr></thead>
+<tbody><tr><td>Tap or click a block</td><td>Select that block to slide</td></tr><tr><td>Arrow keys or W A S D</td><td>Slide the selected block one cell in that direction</td></tr><tr><td>On-screen arrow pad</td><td>Touch controls for sliding the selected block</td></tr><tr><td>Reset layout button</td><td>Return all blocks to the starting arrangement</td></tr></tbody>
+</table>
+<p>When the gold block reaches the bottom centre — its top-left corner sitting at row four, column two — the puzzle celebrates, awards points based on how close you stayed to the optimal move count and resets the layout after a short pause. Your score and best score live in the header at the top of the page.</p>
+</section>
+<section>
+<h2>Strategy Tips</h2>
+<ul>
+<li><strong>Know the target square.</strong> The big block does not need to enter the bottom gate diagonally; it needs to sit two-by-two directly above the exit, with its top edge on the fourth row. Visualise that final position first.</li>
+<li><strong>Send small blocks to the corners.</strong> The four single blocks are the most flexible pieces. Moving them into the corners early keeps the centre clear for the larger blocks to rotate through.</li>
+<li><strong>Clear a vertical corridor.</strong> The gold block needs a two-tile-wide opening below it. The tall blocks beside it must usually drop towards the bottom and then slide sideways out of the way.</li>
+<li><strong>Create space beside the big block.</strong> Most progress comes from pushing the horizontal block sideways so one empty cell sits next to the gold block. Plan which piece can travel into that single gap.</li>
+<li><strong>Move in groups, not scraps.</strong> Try to decide a plan of four or five moves before executing it. Random slides create loops where the same blocks return to their old squares.</li>
+<li><strong>Use the move counter as a guide.</strong> If you have made more than eighty moves, focus on finishing rather than optimisation; the bonus shrinks slowly but never disappears.</li>
+</ul>
+<p>Classic solutions to this layout take eighty-one moves and forty-one distinct positions are enough to reach the goal. It is wise to begin with the small blocks near the bottom and gradually work the gold piece down one row at a time. When you are stuck, reset the layout and try the first ten moves again from memory; the rhythm of the classic solution soon becomes familiar. Each attempt trains you to see the small empty pockets that make the whole shuffle possible, and patient players often discover the key turning move — swapping the horizontal block into the middle — after only a few tries.</p>
+</section>
+<section>
+<h2>Frequently Asked Questions</h2>
+<div class="mm-qa"><div class="faq-item"><h3>What is the goal of Klotski Block?</h3><p>Move the large gold 2×2 block down to the bottom centre of the four-by-five board, where the amber exit line is marked.</p></div><div class="faq-item"><h3>How many pieces are on the board?</h3><p>Ten: one 2×2 gold block, one horizontal block, four tall vertical blocks and four small single blocks, leaving two empty squares to slide into.</p></div><div class="faq-item"><h3>What is the best possible score?</h3><p>The classic layout can be solved in eighty-one moves. Every move beyond that slowly reduces the bonus, but any solution still earns points.</p></div><div class="faq-item"><h3>Can a block jump over another?</h3><p>No. Blocks only slide one cell at a time into empty space, and only the selected block moves when you press a direction.</p></div></div>
+
+</section>
+<section>
+<h2>License &amp; Attribution</h2>
+<aside class="mm-credit">
+  <p class="attribution">Klotski Block is an original MindMint sliding-block puzzle. The 4×5 board, the classical ten-piece layout, collision logic, selection highlighting and keyboard support were written in plain JavaScript and CSS for this page. No external libraries, images or sounds are used, and the game is released under the MIT licence.</p>
+  <p class="attribution-meta"><strong>License:</strong> MIT · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 logic puzzle built in-house for MindMint with plain JavaScript and CSS (no external libraries, artwork or audio files). · <strong>Released:</strong> 2026</p>
+  <p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+</aside>
+
+</section>
+<p class="byline">Written and tested by the MindMint editorial team. Last reviewed 24 December 2026.</p>
+
+</article>
+
+<div class="ad-gap" aria-hidden="true"></div>
+<aside class="ad-slot ad-slot--reserved" aria-label="Advertisement" data-ad-status="reserved">
+  <span class="ad-label">Advertisement</span>
+  <p class="ad-note">Ad space is reserved here. No advertising scripts are loaded while this site is under review.</p>
+</aside>
+
+<section class="mm-more" aria-label="Related puzzles">
+  <h2 class="mm-sec-title">More Grid &amp; Visual Logic games</h2>
+  <ul class="mm-grid">
+    <li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Light Flip Grid Grid &amp; Visual Logic Logic Flip lights and their neighbours until the whole 5×5 grid goes dark. Medium">
+  <a class="mm-card-link" href="/game/light-flip-grid/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/light-flip-grid.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Light Flip Grid</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Safe Sweep Grid &amp; Visual Logic Logic Clear a 9×9 minefield using logic and number clues — your first tap is always safe. Medium">
+  <a class="mm-card-link" href="/game/safe-sweep/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/safe-sweep.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Safe Sweep</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Pixel Logic Grid &amp; Visual Logic Logic Reveal tiny pixel pictures from row and column clues in four 5×5 nonograms. Easy to learn">
+  <a class="mm-card-link" href="/game/pixel-logic/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/pixel-logic.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Pixel Logic</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Fifteen Slide Grid &amp; Visual Logic Logic Slide fifteen numbered tiles back into order on a solvable 4×4 tray. Medium">
+  <a class="mm-card-link" href="/game/slide-fifteen/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/slide-fifteen.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Fifteen Slide</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+
+  </ul>
+</section>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Klotski Block", "description": "Play Klotski Block free: slide ten named blocks around a 4x5 board and guide the gold 2x2 block to the exit. Tap-select, arrow keys and touch pad.", "url": "https://play-mini-games.github.io/game/klotski-block/", "image": "https://play-mini-games.github.io/img/covers/klotski-block.webp", "genre": "Grid & Visual Logic", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the goal of Klotski Block?", "acceptedAnswer": {"@type": "Answer", "text": "Move the large gold 2×2 block down to the bottom centre of the four-by-five board, where the amber exit line is marked."}}, {"@type": "Question", "name": "How many pieces are on the board?", "acceptedAnswer": {"@type": "Answer", "text": "Ten: one 2×2 gold block, one horizontal block, four tall vertical blocks and four small single blocks, leaving two empty squares to slide into."}}, {"@type": "Question", "name": "What is the best possible score?", "acceptedAnswer": {"@type": "Answer", "text": "The classic layout can be solved in eighty-one moves. Every move beyond that slowly reduces the bonus, but any solution still earns points."}}, {"@type": "Question", "name": "Can a block jump over another?", "acceptedAnswer": {"@type": "Answer", "text": "No. Blocks only slide one cell at a time into empty space, and only the selected block moves when you press a direction."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Grid & Visual Logic", "item": "https://play-mini-games.github.io/category/grid-logic/"}, {"@type": "ListItem", "position": 3, "name": "Klotski Block", "item": "https://play-mini-games.github.io/game/klotski-block/"}]}</script>
+
+</main>
+<footer class="mm-colophon">
+  <div class="mm-colophon-in">
+    <div class="mm-colophon-about">
+      <p class="mm-colophon-brand">MindMint</p>
+      <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
+    </div>
+    <nav class="mm-colophon-nav" aria-label="Explore">
+      <p class="mm-colophon-title">Play</p>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/#games">All games</a></li>
+        <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
+<li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
+<li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+
+      </ul>
+    </nav>
+    <nav class="mm-colophon-nav" aria-label="Legal and info">
+      <p class="mm-colophon-title">Site &amp; legal</p>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/privacy/">Privacy Policy</a></li>
+        <li><a href="/terms/">Terms of Use</a></li>
+        <li><a href="/dmca/">DMCA &amp; Copyright</a></li>
+        <li><button type="button" class="mm-linkbtn" data-consent-open>Cookie settings</button></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="mm-colophon-base">
+    <p>© 2026 MindMint · Original games and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
+  </div>
+</footer>
+
+<script src="/js/site.js" defer></script>
+
+</body>
+</html>

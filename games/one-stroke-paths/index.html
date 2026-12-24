@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>One Stroke Paths — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#DFF3FF 0%,#FAF7F2 68%)}
+#oswrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:50px 10px 12px;width:100%}
+#ossub{font-size:.8rem;font-weight:800;color:#6C6390}
+#osgrid{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(84vw,50vh,320px);aspect-ratio:1;background:#1F1D52;padding:6px;border-radius:16px;box-shadow:0 10px 22px rgba(31,29,82,.22)}
+#osline{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);pointer-events:none;z-index:3}
+#osline polyline{fill:none;stroke:#FF8A3D;stroke-width:.17;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 .05px #7a2f00)}
+.oscell{position:relative;z-index:1;aspect-ratio:1;border:0;border-radius:8px;background:#F7F3EA;color:#9A8FB5;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;padding:0;transition:background .1s}
+.oscell.wall{background:#2B2A6B;cursor:default}
+.oscell.visited{background:#FFD9B8;color:#7A2F00}
+.oscell.path{background:#FF8A3D;color:#4A1D00}
+.oscell.start{background:#16A34A;color:#fff}
+.oscell.end{background:#DB2777;color:#fff}
+.oscell.visited.end{background:#DB2777;color:#fff}
+#osmsg{font-size:.82rem;font-weight:800;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#osmsg.good{color:#15803D}
+#osmsg.bad{color:#B91C1C}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="oswrap">
+  <div id="ossub">Visit every open tile once · Path 1/21</div>
+  <div id="osgrid">
+    <svg id="osline" viewBox="0 0 5 5" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+  <div id="osmsg">Start at the green S tile and click a neighbour to draw your stroke.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">One Stroke Paths</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>One Stroke Paths</h1>
+    <p>Draw one continuous stroke from S to E that visits every open tile exactly once. Click adjacent tiles to extend, click the previous tile to undo.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_one-stroke-paths_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var gridEl=$('osgrid'), lineEl=$('osline'), msgEl=$('osmsg'), subEl=$('ossub');
+var N=5, walls={}, openSet={}, start=0, end=24, openCount=0, path=[], solvedCount=0, score=0, busy=false;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function neighbours(i, list){
+  var r=Math.floor(i/N), c=i%N, out=[];
+  if(r>0) out.push(i-N); if(r<N-1) out.push(i+N); if(c>0) out.push(i-1); if(c<N-1) out.push(i+1);
+  return out;
+}
+function genLevel(){
+  for(var attempt=0; attempt<300; attempt++){
+    walls={};
+    var pool=[]; for(var i=1;i<24;i++) pool.push(i);
+    shuffle(pool);
+    var nWalls=2+Math.floor(Math.random()*4);
+    for(var k=0;k<nWalls;k++) walls[pool[k]]=1;
+    openSet={}; var open=[]; for(var j=0;j<25;j++){ if(!walls[j]){ openSet[j]=1; open.push(j); } }
+    var visited={}, steps=0, found=false;
+    function dfs(cur, count){
+      if(steps++>40000) return false;
+      if(count===open.length) return cur===end;
+      if(cur===end) return false;
+      visited[cur]=1;
+      var cands=[], ns=neighbours(cur);
+      for(var d=0;d<ns.length;d++){
+        var ni=ns[d];
+        if(!openSet[ni] || visited[ni]) continue;
+        var deg=0, nn=neighbours(ni);
+        for(var d2=0;d2<nn.length;d2++){ var nj=nn[d2]; if(openSet[nj] && !visited[nj] && nj!==cur) deg++; }
+        if(ni===end && count+1!==open.length) continue;
+        cands.push([deg, ni]);
+      }
+      cands.sort(function(a,b){return a[0]-b[0];});
+      for(var k2=0;k2<cands.length;k2++){
+        var nx=cands[k2][1];
+        if(visited[nx]) continue;
+        if(dfs(nx, count+1)) return true;
+      }
+      visited[cur]=0;
+      return false;
+    }
+    if(dfs(start,1)){ openCount=open.length; return; }
+  }
+  // fallback: no walls, simple snake always works
+  walls={}; openSet={}; openCount=25;
+  for(var z=0;z<25;z++) openSet[z]=1;
+}
+function newLevel(){
+  genLevel();
+  path=[start]; busy=false;
+  msgEl.className=''; msgEl.textContent='Click a neighbouring tile to extend your stroke. Click the previous tile to undo.';
+  renderOs();
+}
+function renderOs(){
+  var h='';
+  for(var i=0;i<25;i++){
+    var cls='oscell';
+    if(walls[i]) cls+=' wall';
+    else {
+      if(path.indexOf(i)>=0) cls+=' visited';
+      if(path.length>1 && path.indexOf(i)>=0 && i!==path[0] && i!==end) cls+=' path';
+      if(i===start) cls+=' start';
+      if(i===end) cls+=' end';
+    }
+    var label = i===start?'S':(i===end?'E':'');
+    h+='<button type="button" class="'+cls+'" data-i="'+i+'"'+(walls[i]?' disabled':'')+'>'+label+'</button>';
+  }
+  gridEl.innerHTML=h;
+  gridEl.appendChild(lineEl);
+  var pts=[];
+  for(var p=0;p<path.length;p++){
+    var idx=path[p]; var r=Math.floor(idx/5), c=idx%5;
+    pts.push((c+0.5).toFixed(2)+','+(r+0.5).toFixed(2));
+  }
+  lineEl.innerHTML='<polyline points="'+pts.join(' ')+'"/>';
+  subEl.textContent='Visit every open tile once · Path '+path.length+'/'+openCount+' · Solved '+solvedCount;
+}
+function clickCell(i){
+  if(paused || busy || walls[i]) return;
+  var last=path[path.length-1];
+  if(i===last) return;
+  if(path.length>=2 && i===path[path.length-2]){
+    path.pop(); renderOs(); msgEl.className=''; msgEl.textContent='Stepped back one tile.';
+    return;
+  }
+  if(path.indexOf(i)>=0) return;
+  var r=Math.floor(last/5), c=last%5, r2=Math.floor(i/5), c2=i%5;
+  if(Math.abs(r-r2)+Math.abs(c-c2)!==1){
+    msgEl.className='bad'; msgEl.textContent='Your stroke can only move to a touching tile.';
+    return;
+  }
+  if(i===end && path.length+1!==openCount){
+    msgEl.className='bad'; msgEl.textContent='Save E for the final tile — visit every open tile first.';
+    return;
+  }
+  path.push(i);
+  renderOs();
+  if(i===end && path.length===openCount){
+    busy=true; solvedCount++;
+    var gain=100;
+    score+=gain; setScore(score);
+    msgEl.className='good'; msgEl.textContent='One clean stroke covering every tile! +'+gain+' points — new board incoming…';
+    setTimeout(function(){ newLevel(); }, 1300);
+  } else {
+    msgEl.className=''; msgEl.textContent='Keep going — '+ (openCount-path.length) +' tiles left.';
+  }
+}
+gridEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b || b.disabled) return;
+  clickCell(Number(b.getAttribute('data-i')));
+});
+function startGame(){ score=0; setScore(0); solvedCount=0; newLevel(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

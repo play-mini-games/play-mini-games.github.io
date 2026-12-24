@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Triple Match Recall — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#E5F7EE 0%,#FAF7F2 68%)}
+#tmwrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:50px 8px 12px;width:100%}
+#tmsub{font-size:.8rem;font-weight:800;color:#6C6390}
+#tmgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(94vw,52vh,420px);background:#1F1D52;padding:6px;border-radius:16px;box-shadow:0 10px 22px rgba(31,29,82,.22)}
+.tmcard{aspect-ratio:1;border:0;border-radius:9px;cursor:pointer;padding:0;font:inherit;font-size:clamp(1rem,4.2vw,1.7rem);font-weight:800;background:linear-gradient(145deg,#4B3FA8,#2B2A6B);color:transparent;transition:transform .12s,background .15s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.tmcard:active{transform:scale(.94)}
+.tmcard.up{background:#FFF7E6;color:#1F1D52}
+.tmcard.matched{background:#C7F5DD;color:#15803D;cursor:default;box-shadow:inset 0 0 0 3px #16A34A}
+.tmcard.s0.up{color:#EF4444}.tmcard.s1.up{color:#2563EB}.tmcard.s2.up{color:#F59E0B}.tmcard.s3.up{color:#16A34A}.tmcard.s4.up{color:#DB2777}.tmcard.s5.up{color:#7C3AED}
+#tmmsg{font-size:.82rem;font-weight:800;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#tmmsg.good{color:#15803D}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="tmwrap">
+  <div id="tmsub">Triples found 0/6 · Flips 0</div>
+  <div id="tmgrid"></div>
+  <div id="tmmsg">Flip three cards of the same shape to clear them.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Triple Match Recall</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Triple Match Recall</h1>
+    <p>Eighteen face-down cards hide six shapes, three of each. Flip cards to find all three copies of a shape — matched triples stay face up.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_triple-match_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var gridEl=$('tmgrid'), subEl=$('tmsub'), msgEl=$('tmmsg');
+var SYMS=['★','●','▲','◆','♥','✚'];
+var cards=[], flipped=[], flips=0, triples=0, score=0, busy=false, solvedCount=0;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function newRound(){
+  cards=[];
+  for(var s=0;s<6;s++) for(var k=0;k<3;k++) cards.push({s:s, up:false, matched:false});
+  shuffle(cards);
+  flipped=[]; flips=0; triples=0; busy=false;
+  msgEl.className=''; msgEl.textContent='Flip three cards of the same shape to clear them.';
+  renderTm();
+}
+function renderTm(){
+  var h='';
+  for(var i=0;i<cards.length;i++){
+    var c=cards[i], cls='tmcard s'+c.s;
+    if(c.matched) cls+=' matched';
+    else if(c.up) cls+=' up';
+    h+='<button type="button" class="'+cls+'" data-i="'+i+'">'+(c.up||c.matched?SYMS[c.s]:'')+'</button>';
+  }
+  gridEl.innerHTML=h;
+  subEl.textContent='Triples found '+triples+'/6 · Flips '+flips+' · Cleared '+solvedCount;
+}
+function flip(i){
+  if(paused || busy) return;
+  var c=cards[i];
+  if(c.up || c.matched) return;
+  c.up=true; flipped.push(i); flips++;
+  setScore(score);
+  renderTm();
+  if(flipped.length===3){
+    var a=cards[flipped[0]].s, b=cards[flipped[1]].s, d=cards[flipped[2]].s;
+    if(a===b && b===d){
+      for(var k=0;k<3;k++){ cards[flipped[k]].matched=true; cards[flipped[k]].up=false; }
+      flipped=[]; triples++;
+      score+=10; setScore(score);
+      msgEl.className='good'; msgEl.textContent='Triple matched! +10 points';
+      renderTm();
+      if(triples===6){
+        busy=true; solvedCount++;
+        score+=40; setScore(score);
+        msgEl.textContent='All six triples found! +40 bonus — shuffling new cards…';
+        setTimeout(function(){ newRound(); }, 1200);
+      }
+    } else {
+      busy=true;
+      var f=flipped.slice(); flipped=[];
+      msgEl.className=''; msgEl.textContent='Not a triple — flipping them back.';
+      setTimeout(function(){
+        for(var j=0;j<f.length;j++) cards[f[j]].up=false;
+        busy=false; renderTm();
+      }, 720);
+    }
+  }
+}
+gridEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  flip(Number(b.getAttribute('data-i')));
+});
+function startGame(){ score=0; setScore(0); solvedCount=0; newRound(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

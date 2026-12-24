@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Peg Solitaire — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{background:radial-gradient(circle at 50% 20%,#FFF3E0 0%,#FAF7F2 70%)}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+<canvas id="cv" aria-label="Peg Solitaire game"></canvas>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Peg Solitaire</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Peg Solitaire</h1>
+    <p>Jump one peg over another into an empty hole and remove the jumped peg. Try to finish with a single peg left on the triangular board.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_peg-solitaire_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+var cv=$('cv'), ctx=cv.getContext('2d');
+var siteCover = location.search.indexOf('cover=1')>=0;
+if(siteCover){ var __hud=document.getElementById('mm-hud')||document.getElementById('nb-bar')||document.getElementById('cm-dock'); if(__hud) __hud.style.display='none'; }
+function fit(){
+  var r=$('stage').getBoundingClientRect();
+  var topPad = siteCover ? 0 : 42;
+  var availH = Math.max(80, r.height - topPad);
+  var sc=Math.min(r.width/W, availH/H);
+  var w=Math.max(1,Math.floor(W*sc)), h=Math.max(1,Math.floor(H*sc));
+  cv.style.width=w+'px'; cv.style.height=h+'px';
+  cv.style.left=Math.floor((r.width-w)/2)+'px'; cv.style.top=Math.floor(topPad+(availH-h)/2)+'px';
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(typeof layout==='function') layout();
+}
+window.addEventListener('resize',fit);
+function ptr(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*W/b.width, y:(e.clientY-b.top)*H/b.height}; }
+function onDown(handler, el){ (el||cv).addEventListener('pointerdown', function(e){ e.preventDefault(); handler(ptr(e), e); }); }
+function onMove(handler, el){ (el||cv).addEventListener('pointermove', function(e){ handler(ptr(e), e); }); }
+function onUp(handler, el){ (el||cv).addEventListener('pointerup', function(e){ handler(ptr(e), e); }); }
+
+
+var HOLES=[], IDX={}, pegs=[], sel=-1, moves=0, score=0, solvedCount=0, over=false, busy=false, targets=[];
+var SP=52, RG=48, CX=320, CY=92, R=17;
+function buildHoles(){
+  HOLES=[]; IDX={};
+  for(var r=0;r<5;r++) for(var c=0;c<=r;c++){
+    var x=CX+(c-r/2)*SP, y=CY+r*RG;
+    IDX[r+','+c]=HOLES.length;
+    HOLES.push({r:r,c:c,x:x,y:y});
+  }
+}
+function resetBoard(){
+  buildHoles();
+  pegs=[]; for(var i=0;i<HOLES.length;i++) pegs.push(true);
+  var corners=[[0,0],[4,0],[4,4]];
+  var pick=corners[Math.floor(Math.random()*3)];
+  pegs[IDX[pick[0]+','+pick[1]]]=false;
+  sel=-1; moves=0; over=false; busy=false; targets=[];
+}
+function holeAt(p){
+  for(var i=0;i<HOLES.length;i++){
+    var dx=p.x-HOLES[i].x, dy=p.y-HOLES[i].y;
+    if(dx*dx+dy*dy < (R+8)*(R+8)) return i;
+  }
+  return -1;
+}
+function findJumps(i){
+  var h=HOLES[i], out=[];
+  var dirs=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,-1]];
+  for(var d=0;d<dirs.length;d++){
+    var dr=dirs[d][0], dc=dirs[d][1];
+    var mr=h.r+dr, mc=h.c+dc, tr=h.r+2*dr, tc=h.c+2*dc;
+    var mid=IDX[mr+','+mc], tgt=IDX[tr+','+tc];
+    if(mid===undefined || tgt===undefined) continue;
+    if(pegs[mid] && !pegs[tgt]) out.push(tgt);
+  }
+  return out;
+}
+function anyJump(){
+  for(var i=0;i<pegs.length;i++){ if(pegs[i] && findJumps(i).length) return true; }
+  return false;
+}
+function countPegs(){ var n=0; for(var i=0;i<pegs.length;i++) if(pegs[i]) n++; return n; }
+function jump(selIdx, tgtIdx){
+  var h=HOLES[selIdx], t=HOLES[tgtIdx];
+  var mr=(h.r+t.r)/2, mc=(h.c+t.c)/2;
+  var mid=IDX[Math.round(mr)+','+Math.round(mc)];
+  pegs[mid]=false; pegs[selIdx]=false; pegs[tgtIdx]=true;
+  moves++; sel=-1; targets=[];
+  var left=countPegs();
+  if(left===1){
+    busy=true; solvedCount++;
+    var gain=100+Math.max(0,14-moves)*12;
+    score+=gain; setScore(score);
+    setTimeout(function(){ resetBoard(); }, 1300);
+  } else if(!anyJump()){
+    over=true;
+  }
+  draw();
+}
+function layout(){ draw(); }
+function draw(){
+  var g=ctx.createRadialGradient(320,150,40,320,200,380);
+  g.addColorStop(0,'#FFF6E6'); g.addColorStop(1,'#F6E8D2');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // triangle plate
+  ctx.beginPath();
+  ctx.moveTo(HOLES[0].x, HOLES[0].y-34);
+  ctx.lineTo(HOLES[4].x+34, HOLES[14].y+34);
+  ctx.lineTo(HOLES[10].x-34, HOLES[14].y+34);
+  ctx.closePath();
+  ctx.fillStyle='#1F1D52'; ctx.fill();
+  ctx.strokeStyle='#C2410C'; ctx.lineWidth=4; ctx.stroke();
+  for(var i=0;i<HOLES.length;i++){
+    var h=HOLES[i], x=h.x, y=h.y;
+    ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2);
+    ctx.fillStyle='#2B2A6B'; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=2; ctx.stroke();
+    if(pegs[i]){
+      var grd=ctx.createRadialGradient(x-5,y-6,2,x,y,R);
+      if(i===sel){ grd.addColorStop(0,'#FDE68A'); grd.addColorStop(1,'#F59E0B'); }
+      else { grd.addColorStop(0,'#FFD7B0'); grd.addColorStop(1,'#E2571B'); }
+      ctx.beginPath(); ctx.arc(x,y,R-2,0,Math.PI*2);
+      ctx.fillStyle=grd; ctx.fill();
+      ctx.strokeStyle=i===sel?'#fff':'rgba(122,47,0,.55)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x-4,y-5,4,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fill();
+    }
+    if(targets.indexOf(i)>=0){
+      ctx.beginPath(); ctx.arc(x,y,R+4,0,Math.PI*2);
+      ctx.strokeStyle='#22C55E'; ctx.lineWidth=4; ctx.setLineDash([5,4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  ctx.fillStyle='#1F1D52'; ctx.font='800 15px "Segoe UI",Arial,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('Pegs left: '+countPegs()+' · Jumps: '+moves, 16, 26);
+  ctx.textAlign='right';
+  ctx.fillStyle='#7A6F92'; ctx.font='700 12px "Segoe UI",Arial,sans-serif';
+  ctx.fillText('Tap a peg, then a green hole', W-16, 26);
+  if(over && countPegs()>1){
+    ctx.fillStyle='rgba(31,29,82,.88)'; roundRectP(170,168,300,64,14); ctx.fill();
+    ctx.fillStyle='#FFE9B8'; ctx.font='800 15px "Segoe UI",Arial,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('No jumps left — '+countPegs()+' pegs remain.', 320, 194);
+    ctx.font='700 12px "Segoe UI",Arial,sans-serif'; ctx.fillStyle='#fff';
+    ctx.fillText('Press Restart to try again.', 320, 214);
+  }
+  if(busy && countPegs()===1){
+    ctx.fillStyle='rgba(31,29,82,.9)'; roundRectP(170,160,300,72,14); ctx.fill();
+    ctx.fillStyle='#86EFAC'; ctx.font='800 18px "Segoe UI",Arial,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('One peg left! +points', 320, 190);
+    ctx.font='700 12px "Segoe UI",Arial,sans-serif'; ctx.fillStyle='#FFE9B8';
+    ctx.fillText('New board incoming…', 320, 212);
+  }
+}
+function roundRectP(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+onDown(function(p){
+  if(paused || over || busy) return;
+  var i=holeAt(p);
+  if(i<0) return;
+  if(sel>=0 && targets.indexOf(i)>=0){ jump(sel, i); return; }
+  if(pegs[i]){ sel=i; targets=findJumps(i); draw(); return; }
+  if(i===sel){ sel=-1; targets=[]; draw(); return; }
+  sel=-1; targets=[]; draw();
+});
+function startGame(){ score=0; setScore(0); solvedCount=0; resetBoard(); draw(); }
+function restartGame(){ overlayEl.classList.add('hide'); resetBoard(); draw(); }
+resetBoard();
+fit();
+
+})();
+</script>
+</body>
+</html>

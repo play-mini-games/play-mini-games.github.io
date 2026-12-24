@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Scale Detective — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 15%,#FFEAC2 0%,#FAF7F2 66%)}
+#scwrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:50px 10px 10px;width:100%}
+#scsub{font-size:.8rem;font-weight:800;color:#7A6F92}
+#scaleBox{position:relative;width:min(92vw,420px);padding-top:6px}
+.beamwrap{position:relative;height:18px;margin:0 10px}
+.beam{position:absolute;left:0;right:0;top:6px;height:6px;border-radius:6px;background:linear-gradient(90deg,#1F1D52,#4B3FA8);transform-origin:50% 50%;transition:transform .45s ease}
+.pivot{position:absolute;left:50%;top:2px;width:0;height:0;margin-left:-11px;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:16px solid #C2410C}
+#scaleBox.tiltL .beam{transform:rotate(6deg)}
+#scaleBox.tiltR .beam{transform:rotate(-6deg)}
+.pans{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.pan{flex:1;min-height:74px;background:#fff;border:2px solid #E5DAC8;border-radius:16px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .35s ease;box-shadow:0 5px 12px rgba(31,29,82,.08)}
+#scaleBox.tiltL .panL{transform:translateY(-8px)}
+#scaleBox.tiltL .panR{transform:translateY(5px)}
+#scaleBox.tiltR .panL{transform:translateY(5px)}
+#scaleBox.tiltR .panR{transform:translateY(-8px)}
+.ptitle{font-size:.66rem;font-weight:800;letter-spacing:.08em;color:#9A8FB5;text-transform:uppercase}
+.pcoins{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:28px}
+.pcoin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE07A,#D99A1A);color:#5A3A00;font-size:.7rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+#scresult{min-height:22px;font-size:.82rem;font-weight:800;color:#5B5478;text-align:center;max-width:94vw}
+#scresult.good{color:#15803D}
+#scresult.bad{color:#B91C1C}
+#sccoins{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:420px}
+.coin{position:relative;width:clamp(34px,8vw,42px);height:clamp(34px,8vw,42px);border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#FFE07A,#D99A1A);color:#5A3A00;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:0 3px 8px rgba(31,29,82,.2);padding:0}
+.coin:active{transform:scale(.94)}
+.coin.place1{outline:3px solid #2563EB;outline-offset:1px}
+.coin.place2{outline:3px solid #DB2777;outline-offset:1px}
+.coin.place1::after,.coin.place2::after{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;font-size:.6rem;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.coin.place1::after{content:'L';background:#2563EB}
+.coin.place2::after{content:'R';background:#DB2777}
+.coin.suspect{outline:3px solid #F59E0B;outline-offset:2px}
+#scbtns{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+#scbtns button{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
+#weighBtn{background:#1F1D52;color:#fff}
+#accuseBtn{background:#C2410C;color:#fff}
+#clearBtn{background:#fff;color:#1F1D52;border:2px solid #E5DAC8}
+#scbtns button:disabled{opacity:.4;cursor:default}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="scwrap">
+  <div id="scsub">Weighings left: 3 · Caught: 0</div>
+  <div id="scaleBox">
+    <div class="beamwrap"><div class="beam"></div><div class="pivot"></div></div>
+    <div class="pans">
+      <div class="pan" id="panL"><span class="ptitle">Left</span><div class="pcoins" id="panLc"></div></div>
+      <div class="pan" id="panR"><span class="ptitle">Right</span><div class="pcoins" id="panRc"></div></div>
+    </div>
+  </div>
+  <div id="scresult">Tap coins to load the left and right pans.</div>
+  <div id="sccoins"></div>
+  <div id="scbtns">
+    <button type="button" id="weighBtn">Weigh</button>
+    <button type="button" id="accuseBtn">Accuse</button>
+    <button type="button" id="clearBtn">Clear</button>
+  </div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Scale Detective</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Scale Detective</h1>
+    <p>One of eight gold coins is lighter than the rest. Weigh coins against each other on the balance scale and name the fake in as few weighings as you can.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_scale-detective_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var subEl=$('scsub'), scaleBox=$('scaleBox'), panLc=$('panLc'), panRc=$('panRc'), coinsEl=$('sccoins'), resultEl=$('scresult');
+var weighBtn=$('weighBtn'), accuseBtn=$('accuseBtn'), clearBtn=$('clearBtn');
+var light=0, place=[], weighings=0, left=3, phase='weigh', caught=0, score=0, busy=false;
+function newRound(){
+  light=Math.floor(Math.random()*8);
+  place=[0,0,0,0,0,0,0,0]; weighings=0; left=3; phase='weigh'; busy=false;
+  scaleBox.className=''; resultEl.className=''; resultEl.textContent='Tap coins to load the left and right pans.';
+  renderScale();
+}
+function renderScale(){
+  var hl='', hr='', hc='';
+  for(var i=0;i<8;i++){
+    if(place[i]===1) hl+='<span class="pcoin">'+(i+1)+'</span>';
+    if(place[i]===2) hr+='<span class="pcoin">'+(i+1)+'</span>';
+    var cls='coin'+(place[i]===1?' place1':place[i]===2?' place2':'');
+    hc+='<button type="button" class="'+cls+'" data-c="'+i+'">'+(i+1)+'</button>';
+  }
+  panLc.innerHTML=hl; panRc.innerHTML=hr; coinsEl.innerHTML=hc;
+  subEl.textContent='Weighings left: '+left+' · Caught: '+caught;
+  var nL=0, nR=0; for(var k=0;k<8;k++){ if(place[k]===1) nL++; if(place[k]===2) nR++; }
+  weighBtn.disabled = !(phase==='weigh' && nL>0 && nL===nR);
+  accuseBtn.disabled = phase!=='weigh';
+}
+function coinClick(i){
+  if(paused || busy) return;
+  if(phase==='accuse'){ accuse(i); return; }
+  place[i]=(place[i]+1)%3;
+  scaleBox.className=''; resultEl.textContent='Left and right pans need the same number of coins.';
+  renderScale();
+}
+function weigh(){
+  if(paused || busy || phase!=='weigh') return;
+  var nL=0, nR=0; for(var k=0;k<8;k++){ if(place[k]===1) nL++; if(place[k]===2) nR++; }
+  if(nL===0 || nL!==nR) return;
+  function weight(side){ var w=0; for(var i=0;i<8;i++){ if(place[i]===side) w+=(i===light?9:10); } return w; }
+  var wl=weight(1), wr=weight(2);
+  weighings++; left--;
+  scaleBox.className = wl<wr?'tiltL':(wr<wl?'tiltR':'');
+  resultEl.className='';
+  if(wl<wr) resultEl.textContent='The left pan rises — the lighter coin is on the left.';
+  else if(wr<wl) resultEl.textContent='The right pan rises — the lighter coin is on the right.';
+  else resultEl.textContent='Balanced — the lighter coin is off the scale.';
+  place=[0,0,0,0,0,0,0,0];
+  renderScale();
+  if(left===0){ resultEl.textContent+=' No weighings left: press Accuse.'; }
+}
+function accuse(i){
+  if(paused || busy) return;
+  busy=true;
+  if(i===light){
+    caught++;
+    var gain=Math.max(50, 170-30*weighings);
+    score+=gain; setScore(score);
+    resultEl.className='good';
+    resultEl.textContent='Coin '+(i+1)+' is the light fake! +'+gain+' points';
+  } else {
+    resultEl.className='bad';
+    resultEl.textContent='Not coin '+(i+1)+' — the light fake was coin '+(light+1)+'.';
+  }
+  renderScale();
+  setTimeout(function(){ newRound(); }, 1500);
+}
+coinsEl.addEventListener('click', function(e){ var b=e.target.closest('button'); if(b) coinClick(Number(b.getAttribute('data-c'))); });
+weighBtn.addEventListener('click', weigh);
+clearBtn.addEventListener('click', function(){ if(paused||busy) return; place=[0,0,0,0,0,0,0,0]; scaleBox.className=''; renderScale(); });
+accuseBtn.addEventListener('click', function(){ if(paused||busy||phase!=='weigh') return; phase='accuse'; resultEl.className=''; resultEl.textContent='Tap the coin you believe is the light fake.'; renderScale(); });
+function startGame(){ score=0; setScore(0); caught=0; newRound(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

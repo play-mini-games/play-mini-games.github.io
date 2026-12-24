@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crate Push — Free Sokoban Puzzle | MindMint</title>
+<meta name="description" content="Play Crate Push free: a pocket Sokoban with five levels. Push every crate onto a gold star using arrow keys, WASD or the touch pad, with full undo.">
+<link rel="canonical" href="https://play-mini-games.github.io/game/crate-push/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MindMint">
+<meta property="og:title" content="Crate Push — Free Sokoban Puzzle | MindMint">
+<meta property="og:description" content="Play Crate Push free: a pocket Sokoban with five levels. Push every crate onto a gold star using arrow keys, WASD or the touch pad, with full undo.">
+<meta property="og:url" content="https://play-mini-games.github.io/game/crate-push/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#182342">
+<link rel="icon" type="image/svg+xml" href="/img/logo.svg">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ window.dataLayer.push(arguments); }
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+  functionality_storage: 'granted',
+  security_storage: 'granted',
+  wait_for_update: 500
+});
+</script>
+<script>
+(function () {
+  if (window.location.hostname !== 'play-mini-games.github.io') { return; }
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJGCBTW8VC';
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', 'G-CJGCBTW8VC');
+})();
+</script>
+<meta property="og:image" content="https://play-mini-games.github.io/img/covers/crate-push.webp">
+</head>
+<body class="page-game">
+<a class="mm-skip" href="#main">Skip to main content</a>
+<div class="mm-consent" id="mm-consent" role="region" aria-label="Cookie choices" hidden>
+  <div class="mm-consent-in">
+    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free puzzles running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
+    <div class="mm-consent-btns">
+      <button type="button" class="mm-btn mm-btn-line" data-consent-choice="essential">Essential only</button>
+      <button type="button" class="mm-btn mm-btn-ink" data-consent-choice="all">Accept all</button>
+    </div>
+  </div>
+</div>
+
+<header class="mm-masthead">
+  <div class="mm-masthead-in">
+    <button type="button" class="mm-iconbtn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <a class="mm-wordmark" href="/" aria-label="MindMint home">
+      <span class="mm-wordmark-mark" aria-hidden="true">M</span>
+      <span class="mm-wordmark-name">MindMint</span>
+    </a>
+    <a class="mm-iconbtn" href="/#find" aria-label="Find a game" title="Find a game">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </a>
+    <a class="mm-iconbtn" href="/about/" aria-label="About MindMint" title="About">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
+    </a>
+  </div>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Site navigation" hidden>
+    <p class="mm-drawer-title">Categories</p>
+    <a class="mm-drawer-link" href="/#games"><span class="mm-drawer-label">All games</span><span class="mm-drawer-count">30</span></a>
+    <a class="mm-drawer-link" href="/category/number-puzzles/" data-mm-cat="number-puzzles"><span class="mm-drawer-label">Number Puzzles</span><span class="mm-drawer-count">10</span></a>
+<a class="mm-drawer-link" href="/category/grid-logic/" data-mm-cat="grid-logic"><span class="mm-drawer-label">Grid &amp; Visual Logic</span><span class="mm-drawer-count">13</span></a>
+<a class="mm-drawer-link" href="/category/memory-sequence/" data-mm-cat="memory-sequence"><span class="mm-drawer-label">Memory &amp; Sequence</span><span class="mm-drawer-count">7</span></a>
+
+    <p class="mm-drawer-title">Site</p>
+    <a class="mm-drawer-link" href="/about/"><span class="mm-drawer-label">About</span></a>
+    <a class="mm-drawer-link" href="/contact/"><span class="mm-drawer-label">Contact</span></a>
+  </nav>
+</header>
+
+<main id="main" class="mm-main">
+<nav class="mm-crumbs" aria-label="Breadcrumb"><a class="mm-crumb" href="/">Home</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<a class="mm-crumb" href="/category/grid-logic/">Grid &amp; Visual Logic</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<span class="mm-crumb mm-crumb-now" aria-current="page">Crate Push</span>
+</nav>
+
+<header class="mm-gamehead">
+  <p class="mm-kicker">Grid &amp; Visual Logic · Medium · Updated 24 December 2026</p>
+  <h1 class="mm-gamehead-title">Crate Push</h1>
+  <p class="mm-gamehead-deck">A five-level box-pushing classic: nudge every crate onto a gold target with arrow keys, WASD or the touch pad, and undo any slip.</p>
+</header>
+
+<section class="game-stage mm-stage" aria-label="Play Crate Push" data-mm-slug="crate-push">
+  <div class="mm-stage-bar">
+    <span class="mm-stage-tag">Free to play · No download</span>
+    <button type="button" class="mm-btn mm-btn-line mm-btn-sm" data-game-reload>Restart</button>
+    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/crate-push/index.html" target="_blank" rel="noopener">Full screen <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="game-frame">
+    <iframe src="/games/crate-push/index.html" title="Play Crate Push online" loading="eager" allowfullscreen></iframe>
+  </div>
+  <p class="mm-stage-hint">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
+</section>
+
+<article id="game-article" class="mm-article">
+<section>
+<h2>What Is Crate Push?</h2>
+<p>Crate Push is a pocket version of the classic box-pushing puzzle known around the world as Sokoban. You play a small blue keeper standing on a tiled warehouse floor. Wooden crates and glowing gold star tiles are scattered around the room. The goal is simple to state: push every crate onto a star tile. The catch is that you can only push crates, never pull them, so a single careless shove into a corner can make a level impossible.</p>
+<p>Five handcrafted levels start with one crate and a gentle straight-line push, then introduce walls, corners and two-crate puzzles that require planning the order of moves. The board is drawn with chunky, friendly tiles — deep indigo walls, warm cream floor, golden crates and blue keeper — and each move glides into place instantly. A move counter tracks your route, and a generous undo history means you never have to restart a level because of a mis-tap.</p>
+</section>
+<section>
+<h2>How to Play &amp; Controls</h2>
+<p>Use the arrow keys or W A S D to walk the keeper one tile in any orthogonal direction. If the next tile holds a crate and the tile beyond it is empty floor, the keeper pushes the crate forward one square. If the crate has a wall or another crate behind it, nothing happens. On a phone or tablet, tap the four arrow buttons under the board, and tap Undo to rewind the last move one step at a time.</p>
+<table class="controls-table">
+<thead><tr><th scope="col">Input</th><th scope="col">Action</th></tr></thead>
+<tbody><tr><td>Arrow keys or W A S D</td><td>Move the keeper one tile; walking into a crate pushes it if the far side is clear</td></tr><tr><td>On-screen arrow pad</td><td>Same movement for touch screens and mouse users</td></tr><tr><td>Undo button or Z / U key</td><td>Take back the last move, step by step</td></tr><tr><td>Restart button</td><td>Reset the current level and score and start again</td></tr></tbody>
+</table>
+<p>When every crate rests on a star tile, the level is complete, the tiles pulse green, points are added to your score and the next layout loads after a short pause. Your score accumulates across levels, the best total is saved in the browser, and the Restart button in the header resets the current level and score whenever you want a clean attempt.</p>
+</section>
+<section>
+<h2>Strategy Tips</h2>
+<ul>
+<li><strong>Never push a crate into a corner.</strong> A crate in a corner of two walls can only move along one line and can never be brought back out. Before pushing, check that the crate still has room to leave the square you are sending it to.</li>
+<li><strong>Plan the final tile first.</strong> Look at each gold star and ask which direction the crate must arrive from. A star pressed against a wall can only be filled by a push parallel to that wall, so approach routes must line up early.</li>
+<li><strong>Clear the keeper's path.</strong> Remember that you also need room to walk around crates. A crate that sits in a doorway may block you from reaching the side you need to push from.</li>
+<li><strong>Push along the wall, not into it.</strong> When moving a crate close to a wall, keep it on the inside line so it can still slide sideways later. Pushing it flush into a dead-end is the most common way to lose a board.</li>
+<li><strong>Solve one crate at a time.</strong> On the two-crate levels, decide which crate goes home first and move the other only if it blocks your path. Half-moved crates tend to trap each other.</li>
+<li><strong>Use Undo as a thinking tool.</strong> Undo is free. Try a push, see the result and step back if the board tightens. Experimenting with one move costs nothing and often reveals the right order.</li>
+</ul>
+<p>If a level feels hopeless, rewind several moves and look at which crate was pushed last before things went wrong. The answer on these small boards is almost always one surprising order of moves rather than a long sequence, and the undo button makes testing each idea quick and painless. Once a board clicks, try it again from the start and aim for fewer moves; the move counter makes that personal best easy to beat.</p>
+</section>
+<section>
+<h2>Frequently Asked Questions</h2>
+<div class="mm-qa"><div class="faq-item"><h3>How many levels are there?</h3><p>Five handcrafted boards range from a single crate to two-crate layouts with walls and corners. Clearing the fifth loops back to the first.</p></div><div class="faq-item"><h3>Can I pull a crate?</h3><p>No. As in classic Sokoban you can only push, so a crate pushed into a corner can never be moved again. Use Undo to step back.</p></div><div class="faq-item"><h3>Is there a move limit?</h3><p>No. The move counter is only there to show how efficient your route was; take as many moves as you need.</p></div><div class="faq-item"><h3>Does Undo cost anything?</h3><p>Nothing at all. Undo is free and works all the way back to the start of the level.</p></div></div>
+
+</section>
+<section>
+<h2>License &amp; Attribution</h2>
+<aside class="mm-credit">
+  <p class="attribution">Crate Push is an original MindMint box-pushing puzzle. The five levels, movement and crate rules, undo history and touch pad were written from scratch in plain JavaScript and CSS for this page. No external libraries, artwork or audio are used, and the game is released as an original work under the MIT licence.</p>
+  <p class="attribution-meta"><strong>License:</strong> MIT · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 logic puzzle built in-house for MindMint with plain JavaScript and CSS (no external libraries, artwork or audio files). · <strong>Released:</strong> 2026</p>
+  <p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+</aside>
+
+</section>
+<p class="byline">Written and tested by the MindMint editorial team. Last reviewed 24 December 2026.</p>
+
+</article>
+
+<div class="ad-gap" aria-hidden="true"></div>
+<aside class="ad-slot ad-slot--reserved" aria-label="Advertisement" data-ad-status="reserved">
+  <span class="ad-label">Advertisement</span>
+  <p class="ad-note">Ad space is reserved here. No advertising scripts are loaded while this site is under review.</p>
+</aside>
+
+<section class="mm-more" aria-label="Related puzzles">
+  <h2 class="mm-sec-title">More Grid &amp; Visual Logic games</h2>
+  <ul class="mm-grid">
+    <li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Light Flip Grid Grid &amp; Visual Logic Logic Flip lights and their neighbours until the whole 5×5 grid goes dark. Medium">
+  <a class="mm-card-link" href="/game/light-flip-grid/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/light-flip-grid.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Light Flip Grid</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Safe Sweep Grid &amp; Visual Logic Logic Clear a 9×9 minefield using logic and number clues — your first tap is always safe. Medium">
+  <a class="mm-card-link" href="/game/safe-sweep/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/safe-sweep.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Safe Sweep</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Pixel Logic Grid &amp; Visual Logic Logic Reveal tiny pixel pictures from row and column clues in four 5×5 nonograms. Easy to learn">
+  <a class="mm-card-link" href="/game/pixel-logic/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/pixel-logic.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Pixel Logic</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Fifteen Slide Grid &amp; Visual Logic Logic Slide fifteen numbered tiles back into order on a solvable 4×4 tray. Medium">
+  <a class="mm-card-link" href="/game/slide-fifteen/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/slide-fifteen.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Fifteen Slide</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+
+  </ul>
+</section>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Crate Push", "description": "Play Crate Push free: a pocket Sokoban with five levels. Push every crate onto a gold star using arrow keys, WASD or the touch pad, with full undo.", "url": "https://play-mini-games.github.io/game/crate-push/", "image": "https://play-mini-games.github.io/img/covers/crate-push.webp", "genre": "Grid & Visual Logic", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many levels are there?", "acceptedAnswer": {"@type": "Answer", "text": "Five handcrafted boards range from a single crate to two-crate layouts with walls and corners. Clearing the fifth loops back to the first."}}, {"@type": "Question", "name": "Can I pull a crate?", "acceptedAnswer": {"@type": "Answer", "text": "No. As in classic Sokoban you can only push, so a crate pushed into a corner can never be moved again. Use Undo to step back."}}, {"@type": "Question", "name": "Is there a move limit?", "acceptedAnswer": {"@type": "Answer", "text": "No. The move counter is only there to show how efficient your route was; take as many moves as you need."}}, {"@type": "Question", "name": "Does Undo cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing at all. Undo is free and works all the way back to the start of the level."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Grid & Visual Logic", "item": "https://play-mini-games.github.io/category/grid-logic/"}, {"@type": "ListItem", "position": 3, "name": "Crate Push", "item": "https://play-mini-games.github.io/game/crate-push/"}]}</script>
+
+</main>
+<footer class="mm-colophon">
+  <div class="mm-colophon-in">
+    <div class="mm-colophon-about">
+      <p class="mm-colophon-brand">MindMint</p>
+      <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
+    </div>
+    <nav class="mm-colophon-nav" aria-label="Explore">
+      <p class="mm-colophon-title">Play</p>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/#games">All games</a></li>
+        <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
+<li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
+<li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+
+      </ul>
+    </nav>
+    <nav class="mm-colophon-nav" aria-label="Legal and info">
+      <p class="mm-colophon-title">Site &amp; legal</p>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/privacy/">Privacy Policy</a></li>
+        <li><a href="/terms/">Terms of Use</a></li>
+        <li><a href="/dmca/">DMCA &amp; Copyright</a></li>
+        <li><button type="button" class="mm-linkbtn" data-consent-open>Cookie settings</button></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="mm-colophon-base">
+    <p>© 2026 MindMint · Original games and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
+  </div>
+</footer>
+
+<script src="/js/site.js" defer></script>
+
+</body>
+</html>

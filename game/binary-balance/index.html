@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Balance — Free 0-1 Logic Puzzle | MindMint</title>
+<meta name="description" content="Play Binary Balance free: fill a 6x6 grid with 0s and 1s so no row or column has three in a row and each holds three of each. Instant error highlighting.">
+<link rel="canonical" href="https://play-mini-games.github.io/game/binary-balance/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MindMint">
+<meta property="og:title" content="Binary Balance — Free 0-1 Logic Puzzle | MindMint">
+<meta property="og:description" content="Play Binary Balance free: fill a 6x6 grid with 0s and 1s so no row or column has three in a row and each holds three of each. Instant error highlighting.">
+<meta property="og:url" content="https://play-mini-games.github.io/game/binary-balance/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#182342">
+<link rel="icon" type="image/svg+xml" href="/img/logo.svg">
+<link rel="stylesheet" href="/css/site.css">
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ window.dataLayer.push(arguments); }
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+  functionality_storage: 'granted',
+  security_storage: 'granted',
+  wait_for_update: 500
+});
+</script>
+<script>
+(function () {
+  if (window.location.hostname !== 'play-mini-games.github.io') { return; }
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJGCBTW8VC';
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', 'G-CJGCBTW8VC');
+})();
+</script>
+<meta property="og:image" content="https://play-mini-games.github.io/img/covers/binary-balance.webp">
+</head>
+<body class="page-game">
+<a class="mm-skip" href="#main">Skip to main content</a>
+<div class="mm-consent" id="mm-consent" role="region" aria-label="Cookie choices" hidden>
+  <div class="mm-consent-in">
+    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free puzzles running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
+    <div class="mm-consent-btns">
+      <button type="button" class="mm-btn mm-btn-line" data-consent-choice="essential">Essential only</button>
+      <button type="button" class="mm-btn mm-btn-ink" data-consent-choice="all">Accept all</button>
+    </div>
+  </div>
+</div>
+
+<header class="mm-masthead">
+  <div class="mm-masthead-in">
+    <button type="button" class="mm-iconbtn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <a class="mm-wordmark" href="/" aria-label="MindMint home">
+      <span class="mm-wordmark-mark" aria-hidden="true">M</span>
+      <span class="mm-wordmark-name">MindMint</span>
+    </a>
+    <a class="mm-iconbtn" href="/#find" aria-label="Find a game" title="Find a game">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </a>
+    <a class="mm-iconbtn" href="/about/" aria-label="About MindMint" title="About">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
+    </a>
+  </div>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Site navigation" hidden>
+    <p class="mm-drawer-title">Categories</p>
+    <a class="mm-drawer-link" href="/#games"><span class="mm-drawer-label">All games</span><span class="mm-drawer-count">30</span></a>
+    <a class="mm-drawer-link" href="/category/number-puzzles/" data-mm-cat="number-puzzles"><span class="mm-drawer-label">Number Puzzles</span><span class="mm-drawer-count">10</span></a>
+<a class="mm-drawer-link" href="/category/grid-logic/" data-mm-cat="grid-logic"><span class="mm-drawer-label">Grid &amp; Visual Logic</span><span class="mm-drawer-count">13</span></a>
+<a class="mm-drawer-link" href="/category/memory-sequence/" data-mm-cat="memory-sequence"><span class="mm-drawer-label">Memory &amp; Sequence</span><span class="mm-drawer-count">7</span></a>
+
+    <p class="mm-drawer-title">Site</p>
+    <a class="mm-drawer-link" href="/about/"><span class="mm-drawer-label">About</span></a>
+    <a class="mm-drawer-link" href="/contact/"><span class="mm-drawer-label">Contact</span></a>
+  </nav>
+</header>
+
+<main id="main" class="mm-main">
+<nav class="mm-crumbs" aria-label="Breadcrumb"><a class="mm-crumb" href="/">Home</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<a class="mm-crumb" href="/category/grid-logic/">Grid &amp; Visual Logic</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<span class="mm-crumb mm-crumb-now" aria-current="page">Binary Balance</span>
+</nav>
+
+<header class="mm-gamehead">
+  <p class="mm-kicker">Grid &amp; Visual Logic · Medium · Updated 24 December 2026</p>
+  <h1 class="mm-gamehead-title">Binary Balance</h1>
+  <p class="mm-gamehead-deck">A Takuzu-style 0-1 logic grid: no three equal neighbours in any row or column, and three zeros and three ones in every line.</p>
+</header>
+
+<section class="game-stage mm-stage" aria-label="Play Binary Balance" data-mm-slug="binary-balance">
+  <div class="mm-stage-bar">
+    <span class="mm-stage-tag">Free to play · No download</span>
+    <button type="button" class="mm-btn mm-btn-line mm-btn-sm" data-game-reload>Restart</button>
+    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/binary-balance/index.html" target="_blank" rel="noopener">Full screen <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="game-frame">
+    <iframe src="/games/binary-balance/index.html" title="Play Binary Balance online" loading="eager" allowfullscreen></iframe>
+  </div>
+  <p class="mm-stage-hint">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
+</section>
+
+<article id="game-article" class="mm-article">
+<section>
+<h2>What Is Binary Balance?</h2>
+<p>Binary Balance is a pure deduction puzzle played with just two symbols. The board is a six-by-six grid partially filled with 0s and 1s. Your goal is to complete it while obeying two deceptively simple rules: no row or column may contain three identical digits in a row, and every row and every column must end up with exactly three 0s and three 1s. That is the whole rulebook, yet it produces puzzles that feel wonderfully brainy.</p>
+<p>Every round generates a brand-new completed grid and then hides a little over half of its cells, leaving around eighteen given digits as anchors. The display uses soft indigo for 1s and warm peach for 0s, with given cells subtly outlined so you can tell them apart from your own entries. Because the board is small, a round takes only a few minutes, and the instant error highlighting teaches the rules quickly without any reading required. Each solved grid adds a generous bonus to your running score.</p>
+</section>
+<section>
+<h2>How to Play &amp; Controls</h2>
+<p>Tap any empty cell to cycle its value: the first tap writes a 1, the second turns it into a 0, and the third clears it again. Given cells are locked and ignore taps. The game watches every row and column continuously and turns any cell involved in three-in-a-row, or in a line holding too many of one digit, into a soft red highlight. Those highlights are hints, not penalties — you can keep adjusting until they disappear.</p>
+<table class="controls-table">
+<thead><tr><th scope="col">Input</th><th scope="col">Action</th></tr></thead>
+<tbody><tr><td>Tap or click a cell</td><td>Cycle the cell from 1 to 0 to empty</td></tr><tr><td>Tap a given cell</td><td>Nothing happens — given digits are locked</td></tr><tr><td>Restart button</td><td>Reset the score and deal a fresh six-by-six board</td></tr></tbody>
+</table>
+<p>When the grid is completely filled and none of its cells is highlighted, the puzzle is solved: the game flashes a cheerful message, adds a hundred and twenty points to your score and deals a new board after a short pause. The HUD records your cleared count and best score, while the Restart button always lets you start a fresh grid.</p>
+</section>
+<section>
+<h2>Strategy Tips</h2>
+<ul>
+<li><strong>Look for two touching digits.</strong> Whenever you see two equal digits next to each other in a line, the cell touching either side of the pair must be the opposite value. This is the single most useful move in the game.</li>
+<li><strong>Watch for lines with three of a kind.</strong> If a row already shows three 1s, every remaining empty cell in that row must be a 0. Counting the digits you have placed is often quicker than scanning for pairs.</li>
+<li><strong>Use the two-ended trick.</strong> A line like 1, empty, empty, 1 cannot have a 1 in either middle cell, because that would create three 1s in a row. Both middle cells must be 0.</li>
+<li><strong>Compare rows with their columns.</strong> A row that is almost full constrains the columns crossing it. Fill the easiest row or column first, then let its digits force decisions everywhere else.</li>
+<li><strong>Fix the error highlights immediately.</strong> When a line turns red, undo the most recent digit you placed in it rather than trying to cover the clash with another entry.</li>
+<li><strong>Avoid guessing on the last cells.</strong> If two cells in a line can both take either value, leave them and find a different line with a forced move; the deciding digit usually arrives from a compass direction you were not expecting.</li>
+</ul>
+<p>These puzzles reward a slow sweep of the eyes more than quick tapping. Once you know the three patterns — pairs, triples and the two-ended rule — most six-by-six boards crumble in a minute or two. Try clearing a board without ever pressing an invalid digit, then take on the next grid and see if you can keep the streak alive. The satisfaction of watching the red highlights vanish line by line is hard to beat.</p>
+</section>
+<section>
+<h2>Frequently Asked Questions</h2>
+<div class="mm-qa"><div class="faq-item"><h3>What are the rules of Binary Balance?</h3><p>Fill every cell with 0 or 1 so that no row or column contains three identical digits in a row, and every row and column ends with exactly three 0s and three 1s.</p></div><div class="faq-item"><h3>Are the puzzles solvable without guessing?</h3><p>Yes. Each board is generated from a complete valid grid and enough cells are left empty while keeping the puzzle friendly; every board has at least one valid completion.</p></div><div class="faq-item"><h3>Why does a whole row flash red?</h3><p>If a row or column already contains four 1s or four 0s, the rule that each line holds three of each can no longer be satisfied, so the game marks the offending line.</p></div><div class="faq-item"><h3>Do incorrect digits cost points?</h3><p>No. You are free to try and erase as often as you like; points are only awarded for completing the board.</p></div></div>
+
+</section>
+<section>
+<h2>License &amp; Attribution</h2>
+<aside class="mm-credit">
+  <p class="attribution">Binary Balance is an original MindMint logic puzzle. The uniquely styled board generator, rule checker, colour palette and tap controls were implemented from scratch in plain JavaScript and CSS for this page. No external libraries, images or sounds are used, and the game is released under the MIT licence.</p>
+  <p class="attribution-meta"><strong>License:</strong> MIT · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 logic puzzle built in-house for MindMint with plain JavaScript and CSS (no external libraries, artwork or audio files). · <strong>Released:</strong> 2026</p>
+  <p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+</aside>
+
+</section>
+<p class="byline">Written and tested by the MindMint editorial team. Last reviewed 24 December 2026.</p>
+
+</article>
+
+<div class="ad-gap" aria-hidden="true"></div>
+<aside class="ad-slot ad-slot--reserved" aria-label="Advertisement" data-ad-status="reserved">
+  <span class="ad-label">Advertisement</span>
+  <p class="ad-note">Ad space is reserved here. No advertising scripts are loaded while this site is under review.</p>
+</aside>
+
+<section class="mm-more" aria-label="Related puzzles">
+  <h2 class="mm-sec-title">More Grid &amp; Visual Logic games</h2>
+  <ul class="mm-grid">
+    <li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Light Flip Grid Grid &amp; Visual Logic Logic Flip lights and their neighbours until the whole 5×5 grid goes dark. Medium">
+  <a class="mm-card-link" href="/game/light-flip-grid/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/light-flip-grid.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Light Flip Grid</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Safe Sweep Grid &amp; Visual Logic Logic Clear a 9×9 minefield using logic and number clues — your first tap is always safe. Medium">
+  <a class="mm-card-link" href="/game/safe-sweep/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/safe-sweep.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Safe Sweep</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Pixel Logic Grid &amp; Visual Logic Logic Reveal tiny pixel pictures from row and column clues in four 5×5 nonograms. Easy to learn">
+  <a class="mm-card-link" href="/game/pixel-logic/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/pixel-logic.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Pixel Logic</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Fifteen Slide Grid &amp; Visual Logic Logic Slide fifteen numbered tiles back into order on a solvable 4×4 tray. Medium">
+  <a class="mm-card-link" href="/game/slide-fifteen/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/slide-fifteen.webp" width="640" height="480" alt="" loading="eager" decoding="async">
+    </span>
+    <span class="mm-card-body">
+      <span class="mm-card-name">Fifteen Slide</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
+    </span>
+  </a>
+</li>
+
+  </ul>
+</section>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Binary Balance", "description": "Play Binary Balance free: fill a 6x6 grid with 0s and 1s so no row or column has three in a row and each holds three of each. Instant error highlighting.", "url": "https://play-mini-games.github.io/game/binary-balance/", "image": "https://play-mini-games.github.io/img/covers/binary-balance.webp", "genre": "Grid & Visual Logic", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the rules of Binary Balance?", "acceptedAnswer": {"@type": "Answer", "text": "Fill every cell with 0 or 1 so that no row or column contains three identical digits in a row, and every row and column ends with exactly three 0s and three 1s."}}, {"@type": "Question", "name": "Are the puzzles solvable without guessing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each board is generated from a complete valid grid and enough cells are left empty while keeping the puzzle friendly; every board has at least one valid completion."}}, {"@type": "Question", "name": "Why does a whole row flash red?", "acceptedAnswer": {"@type": "Answer", "text": "If a row or column already contains four 1s or four 0s, the rule that each line holds three of each can no longer be satisfied, so the game marks the offending line."}}, {"@type": "Question", "name": "Do incorrect digits cost points?", "acceptedAnswer": {"@type": "Answer", "text": "No. You are free to try and erase as often as you like; points are only awarded for completing the board."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Grid & Visual Logic", "item": "https://play-mini-games.github.io/category/grid-logic/"}, {"@type": "ListItem", "position": 3, "name": "Binary Balance", "item": "https://play-mini-games.github.io/game/binary-balance/"}]}</script>
+
+</main>
+<footer class="mm-colophon">
+  <div class="mm-colophon-in">
+    <div class="mm-colophon-about">
+      <p class="mm-colophon-brand">MindMint</p>
+      <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
+    </div>
+    <nav class="mm-colophon-nav" aria-label="Explore">
+      <p class="mm-colophon-title">Play</p>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/#games">All games</a></li>
+        <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
+<li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
+<li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+
+      </ul>
+    </nav>
+    <nav class="mm-colophon-nav" aria-label="Legal and info">
+      <p class="mm-colophon-title">Site &amp; legal</p>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/privacy/">Privacy Policy</a></li>
+        <li><a href="/terms/">Terms of Use</a></li>
+        <li><a href="/dmca/">DMCA &amp; Copyright</a></li>
+        <li><button type="button" class="mm-linkbtn" data-consent-open>Cookie settings</button></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="mm-colophon-base">
+    <p>© 2026 MindMint · Original games and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
+  </div>
+</footer>
+
+<script src="/js/site.js" defer></script>
+
+</body>
+</html>

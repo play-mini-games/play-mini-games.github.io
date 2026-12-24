@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Pattern Pulse — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 18%,#E4E0FF 0%,#FAF7F2 66%)}
+#ppwrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:54px 12px 16px;width:100%}
+#pplives{font-size:.85rem;font-weight:800;color:#C2410C;letter-spacing:.14em}
+#ppstreak{letter-spacing:0;color:#5B5478;margin-left:8px}
+#ppseq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;padding:14px 16px;background:#fff;border-radius:18px;box-shadow:0 8px 20px rgba(31,29,82,.14);min-height:64px;max-width:94vw}
+.ppnum{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 8px;border-radius:14px;background:#1F1D52;color:#fff;font-weight:800;font-size:clamp(1.05rem,4vw,1.5rem)}
+.ppnum.blank{background:#FFE9B8;color:#C2410C;border:3px dashed #F59E0B}
+#ppask{font-size:.82rem;font-weight:800;color:#6C6390}
+#ppopts{display:grid;grid-template-columns:repeat(2,minmax(96px,1fr));gap:8px;width:min(92vw,380px)}
+#ppopts button{border:0;border-radius:14px;padding:13px 8px;background:#fff;border:2px solid #E5DAC8;color:#1F1D52;font:inherit;font-weight:800;font-size:1.15rem;cursor:pointer;box-shadow:0 3px 8px rgba(31,29,82,.08)}
+#ppopts button:active{transform:scale(.96)}
+#ppopts button.right{background:#DCFCE7;border-color:#16A34A;color:#15803D}
+#ppopts button.bad{background:#FFE0DA;border-color:#DC2626;color:#B91C1C}
+#ppmsg{min-height:22px;font-size:.86rem;font-weight:800;color:#15803D}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="ppwrap">
+  <div id="pplives">♥♥♥ <span id="ppstreak">Streak 0</span></div>
+  <div id="ppseq"></div>
+  <div id="ppask">What comes next?</div>
+  <div id="ppopts"></div>
+  <div id="ppmsg"></div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Pattern Pulse</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Pattern Pulse</h1>
+    <p>Read the number sequence, work out the rule and pick the missing term. Three lives, endless fresh patterns and streak bonuses.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_pattern-pulse_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var seqEl=$('ppseq'), optsEl=$('ppopts'), msgEl=$('ppmsg'), livesEl=$('pplives'), streakEl=$('ppstreak');
+var lives=3, streak=0, score=0, answer=0, options=[], ready=true, streakBest=0;
+function rnd(n){ return Math.floor(Math.random()*n); }
+function makeRound(){
+  var kind=rnd(7), seq=[], missing=0, ans=0;
+  function build(len, fn){
+    for(var i=0;i<len;i++) seq.push(fn(i));
+  }
+  if(kind===0){ var a=1+rnd(9), d=2+rnd(8); build(6, function(i){return a+i*d;}); }
+  else if(kind===1){ var a2=1+rnd(4), r=2+rnd(2); build(5, function(i){return a2*Math.pow(r,i);}); }
+  else if(kind===2){ var a3=1+rnd(6), d1=2+rnd(4), d2=1+rnd(3); build(6, function(i){ var v=a3; for(var k=0;k<i;k++) v+=(k%2===0?d1:-d2); return v; }); }
+  else if(kind===3){ var off=rnd(4); build(6, function(i){ var n=i+1; return n*n+off; }); }
+  else if(kind===4){ var f1=1+rnd(4), f2=2+rnd(5); build(7, function(i){ if(i===0) return f1; if(i===1) return f2; return seq[i-1]+seq[i-2]; }); }
+  else if(kind===5){ var b=1+rnd(4), m=2+rnd(2), add=1+rnd(3); build(6, function(i){ var v=b; for(var k=0;k<i;k++) v=v*m+add; return v; }); }
+  else { var a4=2+rnd(8), d4=1+rnd(4); build(6, function(i){ return a4 + (i+1)*(i+1)*d4 - d4; }); }
+  var missIdx=2+rnd(seq.length-3);
+  answer=seq[missIdx];
+  var shown=seq.slice();
+  var pool=[answer];
+  var cands=[answer-1, answer+1, answer-2, answer+2, answer+3, answer-3, answer+5, answer-5, Math.round(answer*1.5)||answer+4];
+  for(var i=0;i<cands.length && pool.length<4;i++){
+    var v=cands[i];
+    if(v>0 && pool.indexOf(v)<0) pool.push(v);
+  }
+  while(pool.length<4){ var v2=answer+pool.length*4; if(pool.indexOf(v2)<0) pool.push(v2); }
+  options=pool.slice(); shuffle(options);
+  var h='';
+  for(var s=0;s<shown.length;s++){
+    if(s===missIdx) h+='<span class="ppnum blank">?</span>';
+    else h+='<span class="ppnum">'+shown[s]+'</span>';
+  }
+  seqEl.innerHTML=h;
+  var oh='';
+  for(var o=0;o<options.length;o++) oh+='<button type="button" data-v="'+options[o]+'">'+options[o]+'</button>';
+  optsEl.innerHTML=oh;
+  msgEl.textContent='';
+  ready=true;
+}
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function renderLives(){
+  var hearts=''; for(var i=0;i<lives;i++) hearts+='♥';
+  livesEl.innerHTML=(hearts||'—')+' <span id="ppstreak">Streak '+streak+'</span>';
+  streakEl=$('ppstreak');
+}
+function answerPick(v){
+  if(paused || !ready) return;
+  ready=false;
+  var btns=optsEl.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    var bv=Number(btns[i].getAttribute('data-v'));
+    if(bv===answer) btns[i].classList.add('right');
+    if(bv===v && v!==answer) btns[i].classList.add('bad');
+  }
+  if(v===answer){
+    streak++; if(streak>streakBest) streakBest=streak;
+    var gain=10+Math.min(20, streak*2);
+    score+=gain; setScore(score);
+    msgEl.style.color='#15803D'; msgEl.textContent='Correct! +'+gain+' points';
+    setTimeout(function(){ if(!paused) makeRound(); renderLives(); }, 650);
+  } else {
+    lives--; streak=0;
+    msgEl.style.color='#B91C1C'; msgEl.textContent='The answer was '+answer+'.';
+    renderLives();
+    if(lives<=0){
+      msgEl.style.color='#1F1D52'; msgEl.textContent='Final score '+score+' — press Restart for another run.';
+      setTimeout(function(){ if(!paused) overlayEl.classList.remove('hide'); }, 1100);
+    } else {
+      setTimeout(function(){ if(!paused) makeRound(); renderLives(); }, 1100);
+    }
+  }
+}
+optsEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  answerPick(Number(b.getAttribute('data-v')));
+});
+document.addEventListener('keydown', function(e){
+  if(paused || !ready) return;
+  if(e.key>='1' && e.key<='4'){
+    var btns=optsEl.querySelectorAll('button'); var idx=Number(e.key)-1;
+    if(btns[idx]) answerPick(Number(btns[idx].getAttribute('data-v')));
+  }
+});
+function startGame(){ lives=3; streak=0; score=0; setScore(0); renderLives(); makeRound(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

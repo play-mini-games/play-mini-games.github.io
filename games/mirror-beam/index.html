@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Mirror Beam — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{background:radial-gradient(circle at 50% 20%,#2B2A6B 0%,#14123D 60%,#0C0A2A 100%)}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+<canvas id="cv" aria-label="Mirror Beam game"></canvas>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Mirror Beam</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Mirror Beam</h1>
+    <p>Rotate the mirrors to bounce the glowing laser beam through every target ring. Tap a mirror tile to flip it between the two diagonal angles.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_mirror-beam_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+var cv=$('cv'), ctx=cv.getContext('2d');
+var siteCover = location.search.indexOf('cover=1')>=0;
+if(siteCover){ var __hud=document.getElementById('mm-hud')||document.getElementById('nb-bar')||document.getElementById('cm-dock'); if(__hud) __hud.style.display='none'; }
+function fit(){
+  var r=$('stage').getBoundingClientRect();
+  var topPad = siteCover ? 0 : 42;
+  var availH = Math.max(80, r.height - topPad);
+  var sc=Math.min(r.width/W, availH/H);
+  var w=Math.max(1,Math.floor(W*sc)), h=Math.max(1,Math.floor(H*sc));
+  cv.style.width=w+'px'; cv.style.height=h+'px';
+  cv.style.left=Math.floor((r.width-w)/2)+'px'; cv.style.top=Math.floor(topPad+(availH-h)/2)+'px';
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(typeof layout==='function') layout();
+}
+window.addEventListener('resize',fit);
+function ptr(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*W/b.width, y:(e.clientY-b.top)*H/b.height}; }
+function onDown(handler, el){ (el||cv).addEventListener('pointerdown', function(e){ e.preventDefault(); handler(ptr(e), e); }); }
+function onMove(handler, el){ (el||cv).addEventListener('pointermove', function(e){ handler(ptr(e), e); }); }
+function onUp(handler, el){ (el||cv).addEventListener('pointerup', function(e){ handler(ptr(e), e); }); }
+
+
+var COLS=8, ROWS=6, CS=52, OX=112, OY=52;
+var LEVELS=[
+  {src:{c:0,r:2,d:'R'}, mirrors:[[6,2]], targets:[[6,5]], walls:[]},
+  {src:{c:0,r:2,d:'R'}, mirrors:[[2,2],[2,5]], targets:[[7,5]], walls:[[4,4]]},
+  {src:{c:0,r:1,d:'R'}, mirrors:[[2,1],[2,4],[5,4],[5,1]], targets:[[2,2],[4,4],[7,1]], walls:[[0,4]]},
+  {src:{c:0,r:3,d:'R'}, mirrors:[[1,3],[1,1],[4,1],[4,4],[6,4]], targets:[[3,1],[4,2],[6,2]], walls:[[3,3],[7,3]]},
+  {src:{c:0,r:0,d:'R'}, mirrors:[[2,0],[2,3],[5,3],[5,1]], targets:[[2,1],[4,3],[5,2],[7,1]], walls:[[1,2],[7,4],[0,4]]}
+];
+var level=0, mirrors=[], targetHits=[], walls=[], solved=false, score=0, solvedCount=0, beamPts=[], busy=false, t=0;
+function loadLevel(idx){
+  level=idx;
+  var L=LEVELS[level];
+  mirrors=[];
+  for(var i=0;i<L.mirrors.length;i++){
+    mirrors.push({c:L.mirrors[i][0], r:L.mirrors[i][1], o:Math.random()<.5?0:1});
+  }
+  // make sure it is not already solved
+  trace();
+  if(allHit()){ for(var m=0;m<mirrors.length;m++) mirrors[m].o=1-mirrors[m].o; trace(); }
+  walls=L.walls.map(function(w){ return {c:w[0], r:w[1]}; });
+  solved=false; busy=false;
+  trace();
+}
+function allHit(){
+  for(var i=0;i<targetHits.length;i++) if(!targetHits[i]) return false;
+  return targetHits.length>0;
+}
+function mirrorAt(c,r){ for(var i=0;i<mirrors.length;i++) if(mirrors[i].c===c && mirrors[i].r===r) return mirrors[i]; return null; }
+function wallAt(c,r){ for(var i=0;i<walls.length;i++) if(walls[i].c===c && walls[i].r===r) return true; return false; }
+function trace(){
+  var L=LEVELS[level];
+  targetHits=L.targets.map(function(){ return false; });
+  beamPts=[];
+  var c=L.src.c, r=L.src.r, d=L.src.d, steps=0;
+  var dc={R:1,L:-1,U:0,D:0}, dr={R:0,L:0,U:-1,D:1};
+  var x=(OX+c*CS+CS/2), y=(OY+r*CS+CS/2);
+  beamPts.push([x,y]);
+  // advance to next cell
+  while(steps++<200){
+    c+=dc[d]; r+=dr[d];
+    var nx=OX+c*CS+CS/2, ny=OY+r*CS+CS/2;
+    if(c<0||c>=COLS||r<0||r>=ROWS){ beamPts.push([nx,ny]); break; }
+    beamPts.push([nx,ny]);
+    for(var k=0;k<L.targets.length;k++) if(L.targets[k][0]===c && L.targets[k][1]===r) targetHits[k]=true;
+    if(wallAt(c,r)) break;
+    var m=mirrorAt(c,r);
+    if(m){ 
+      if(m.o===0){ // '/'
+        if(d==='R') d='U'; else if(d==='U') d='R'; else if(d==='L') d='D'; else if(d==='D') d='L';
+      } else { // '\'
+        if(d==='R') d='D'; else if(d==='D') d='R'; else if(d==='L') d='U'; else if(d==='U') d='L';
+      }
+    }
+  }
+}
+function layout(){ draw(); }
+function draw(){
+  var L=LEVELS[level], i;
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#2B2A6B'); g.addColorStop(.6,'#14123D'); g.addColorStop(1,'#0C0A2A');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // grid tiles
+  for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
+    var x=OX+c*CS, y=OY+r*CS;
+    ctx.fillStyle='rgba(255,255,255,.055)';
+    roundRect(x+2,y+2,CS-4,CS-4,8); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=1;
+    roundRect(x+2,y+2,CS-4,CS-4,8); ctx.stroke();
+  }
+  // walls
+  for(i=0;i<walls.length;i++){
+    var wx=OX+walls[i].c*CS, wy=OY+walls[i].r*CS;
+    ctx.fillStyle='#3D3A7A'; roundRect(wx+4,wy+4,CS-8,CS-8,7); ctx.fill();
+    ctx.strokeStyle='#6C68B8'; ctx.lineWidth=2; roundRect(wx+4,wy+4,CS-8,CS-8,7); ctx.stroke();
+  }
+  // targets
+  for(i=0;i<L.targets.length;i++){
+    var tx=OX+L.targets[i][0]*CS+CS/2, ty=OY+L.targets[i][1]*CS+CS/2;
+    var hit=targetHits[i];
+    ctx.beginPath(); ctx.arc(tx,ty,15,0,Math.PI*2);
+    ctx.fillStyle=hit?'#22C55E':'rgba(255,61,154,.18)'; ctx.fill();
+    ctx.lineWidth=3; ctx.strokeStyle=hit?'#86EFAC':'#FF3D9A'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(tx,ty,6,0,Math.PI*2);
+    ctx.fillStyle=hit?'#DCFCE7':'#FF3D9A'; ctx.fill();
+  }
+  // emitter
+  var sx=OX+L.src.c*CS+CS/2, sy=OY+L.src.r*CS+CS/2;
+  ctx.save(); ctx.translate(sx,sy);
+  ctx.fillStyle='#25F4E4'; ctx.beginPath(); ctx.arc(0,0,15,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#0B0F14'; ctx.beginPath();
+  if(L.src.d==='R'){ ctx.moveTo(9,0); ctx.lineTo(-5,-8); ctx.lineTo(-5,8); }
+  else { ctx.moveTo(-9,0); ctx.lineTo(5,-8); ctx.lineTo(5,8); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+  // mirrors
+  for(i=0;i<mirrors.length;i++){
+    var m=mirrors[i], mx=OX+m.c*CS+CS/2, my=OY+m.r*CS+CS/2;
+    ctx.fillStyle='rgba(255,225,74,.16)'; roundRect(OX+m.c*CS+4,OY+m.r*CS+4,CS-8,CS-8,8); ctx.fill();
+    ctx.strokeStyle='#FFE14A'; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath();
+    if(m.o===0){ ctx.moveTo(mx-15,my+15); ctx.lineTo(mx+15,my-15); }
+    else { ctx.moveTo(mx-15,my-15); ctx.lineTo(mx+15,my+15); }
+    ctx.stroke();
+    ctx.fillStyle='#FFE14A'; ctx.beginPath(); ctx.arc(mx,my,3.5,0,Math.PI*2); ctx.fill();
+  }
+  // beam glow
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.shadowColor='#FF3D9A'; ctx.shadowBlur=16;
+  ctx.strokeStyle='rgba(255,61,154,.55)'; ctx.lineWidth=9;
+  ctx.beginPath(); ctx.moveTo(beamPts[0][0],beamPts[0][1]);
+  for(i=1;i<beamPts.length;i++) ctx.lineTo(beamPts[i][0],beamPts[i][1]);
+  ctx.stroke();
+  ctx.strokeStyle='#FFE1F2'; ctx.lineWidth=3; ctx.shadowBlur=8;
+  ctx.beginPath(); ctx.moveTo(beamPts[0][0],beamPts[0][1]);
+  for(i=1;i<beamPts.length;i++) ctx.lineTo(beamPts[i][0],beamPts[i][1]);
+  ctx.stroke();
+  ctx.restore();
+  // top caption
+  ctx.fillStyle='#A6EEF5'; ctx.font='700 13px "Trebuchet MS",Arial,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('Level '+(level+1)+' · tap a yellow mirror to rotate it', 14, 24);
+  ctx.textAlign='right';
+  ctx.fillStyle= allHit() ? '#86EFAC' : '#FFE14A';
+  ctx.fillText('Targets ' + targetHits.filter(Boolean).length + '/' + targetHits.length, W-14, 24);
+  if(allHit()){
+    ctx.fillStyle='rgba(12,10,42,.72)'; ctx.fillRect(W/2-150,H/2-34,300,68);
+    ctx.strokeStyle='#22C55E'; ctx.lineWidth=2; ctx.strokeRect(W/2-150,H/2-34,300,68);
+    ctx.fillStyle='#DCFCE7'; ctx.font='800 20px "Trebuchet MS",Arial,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Beam connected! +120', W/2, H/2+7);
+  }
+  if(!solved && allHit()){
+    solved=true; busy=true; solvedCount++;
+    score+=120; setScore(score);
+    setTimeout(function(){ loadLevel((level+1)%LEVELS.length); busy=false; }, 900);
+  }
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+onDown(function(p){
+  if(paused || busy) return;
+  var c=Math.floor((p.x-OX)/CS), r=Math.floor((p.y-OY)/CS);
+  if(c<0||c>=COLS||r<0||r>=ROWS) return;
+  var m=mirrorAt(c,r);
+  if(m){ m.o=1-m.o; trace(); draw(); }
+});
+function startGame(){ score=0; setScore(0); solvedCount=0; loadLevel(0); }
+function restartGame(){ overlayEl.classList.add('hide'); score=0; setScore(0); loadLevel(level); }
+loadLevel(0);
+fit();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Number Link — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#E2F0FF 0%,#FAF7F2 68%)}
+#nlwrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:50px 8px 12px;width:100%}
+#nlsub{font-size:.8rem;font-weight:800;color:#6C6390}
+#nlboard{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(88vw,52vh,340px);aspect-ratio:1;background:#1F1D52;padding:6px;border-radius:16px;box-shadow:0 10px 22px rgba(31,29,82,.22)}
+.nlcell{border:0;border-radius:8px;background:#F7F3EA;font:inherit;font-weight:800;font-size:clamp(.9rem,3.4vw,1.3rem);cursor:pointer;padding:0;color:#1F1D52;display:flex;align-items:center;justify-content:center;position:relative}
+.nlcell.pl0{background:#FFD5D2;color:#B91C1C}
+.nlcell.pl1{background:#D3E2FF;color:#1D4ED8}
+.nlcell.pl2{background:#CFF5DC;color:#15803D}
+.nlcell.pl3{background:#EBD6FF;color:#7E22CE}
+.nlcell.pl4{background:#FFE8B8;color:#B45309}
+.nlcell.cur{box-shadow:inset 0 0 0 3px #F59E0B}
+.nlcell.num{box-shadow:inset 0 0 0 3px rgba(31,29,82,.28)}
+#nlmsg{font-size:.82rem;font-weight:800;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#nlmsg.good{color:#15803D}
+#nlmsg.bad{color:#B91C1C}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="nlwrap">
+  <div id="nlsub">Connect all 4 pairs · Linked 0/4</div>
+  <div id="nlboard"></div>
+  <div id="nlmsg">Tap a number, then tap neighbouring tiles to draw its path to the matching number.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Number Link</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Number Link</h1>
+    <p>Connect each pair of matching numbers with a path of touching tiles. Paths can never cross each other or run through another pair's number.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_number-link_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var boardEl=$('nlboard'), msgEl=$('nlmsg'), subEl=$('nlsub');
+var COLS=6, ROWS=6, NPAIRS=4;
+var pairs=[], numAt=[], occ=[], curPair=-1, curPath=[], score=0, solvedCount=0, busy=false;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function newPuzzle(){
+  tabula: for(var attempt=0; attempt<300; attempt++){
+    var used={}, paths=[], okAll=true;
+    for(var p=0;p<NPAIRS;p++){
+      var free=[]; for(var j=0;j<COLS*ROWS;j++) if(!used[j]) free.push(j);
+      if(free.length<4){ okAll=false; break; }
+      var start=free[Math.floor(Math.random()*free.length)];
+      var path=[start], cur=start;
+      var steps=3+Math.floor(Math.random()*3);
+      var failed=false;
+      for(var s=0;s<steps;s++){
+        var r=Math.floor(cur/COLS), c=cur%COLS, nb=[];
+        if(r>0) nb.push(cur-COLS); if(r<ROWS-1) nb.push(cur+COLS); if(c>0) nb.push(cur-1); if(c<COLS-1) nb.push(cur+1);
+        var opts=[]; for(var k=0;k<nb.length;k++){ if(!used[nb[k]] && path.indexOf(nb[k])<0) opts.push(nb[k]); }
+        if(!opts.length){ failed=true; break; }
+        var nx=opts[Math.floor(Math.random()*opts.length)];
+        path.push(nx); cur=nx;
+      }
+      if(failed || path.length<4){ okAll=false; break; }
+      for(var k2=0;k2<path.length;k2++) used[path[k2]]=1;
+      paths.push({a:path[0], b:path[path.length-1], cells:[]});
+    }
+    if(okAll && paths.length===NPAIRS){
+      pairs=paths;
+      numAt=[]; for(var z=0;z<COLS*ROWS;z++) numAt.push(-1);
+      for(var pi=0;pi<pairs.length;pi++){ numAt[pairs[pi].a]=pi; numAt[pairs[pi].b]=pi; }
+      occ=[]; for(var z2=0;z2<COLS*ROWS;z2++) occ.push(-1);
+      curPair=-1; curPath=[]; busy=false;
+      msgEl.className=''; msgEl.textContent='Tap a number, then tap neighbouring tiles to draw its path to the matching number.';
+      renderNl();
+      return;
+    }
+  }
+  // fallback: simple strips
+  pairs=[{a:0,b:5,cells:[]},{a:6,b:17,cells:[]},{a:18,b:29,cells:[]},{a:30,b:35,cells:[]}];
+  numAt=[]; for(var z3=0;z3<36;z3++) numAt.push(-1);
+  for(var pi2=0;pi2<pairs.length;pi2++){ numAt[pairs[pi2].a]=pi2; numAt[pairs[pi2].b]=pi2; }
+  occ=[]; for(var z4=0;z4<36;z4++) occ.push(-1);
+  curPair=-1; curPath=[]; busy=false; renderNl();
+}
+function cellLabel(i){
+  if(numAt[i]>=0) return String(numAt[i]+1);
+  return '';
+}
+function renderNl(){
+  var h='';
+  for(var i=0;i<COLS*ROWS;i++){
+    var cls='nlcell', owner=occ[i], cp=-1;
+    if(owner>=0) cls+=' pl'+owner;
+    if(curPair>=0 && curPath.indexOf(i)>=0){ cls+=' pl'+curPair+' cur'; cp=curPair; }
+    if(numAt[i]>=0) cls+=' num'+(occ[i]>=0?' pl'+occ[i]:'');
+    h+='<button type="button" class="'+cls+'" data-i="'+i+'">'+cellLabel(i)+'</button>';
+  }
+  boardEl.innerHTML=h;
+  var linked=0; for(var p=0;p<pairs.length;p++) if(pairs[p].cells.length) linked++;
+  subEl.textContent='Connect all '+NPAIRS+' pairs · Linked '+linked+'/'+NPAIRS+' · Cleared '+solvedCount;
+}
+function restartCurrent(){
+  curPair=-1; curPath=[]; renderNl();
+}
+function clickCell(i){
+  if(paused || busy) return;
+  if(curPair<0){
+    if(numAt[i]<0) return;
+    var p=numAt[i];
+    if(pairs[p].cells.length){ restartCurrent(); return; }
+    curPair=p; curPath=[i]; msgEl.className=''; msgEl.textContent='Path for pair '+(p+1)+' started — tap an adjacent tile.'; renderNl(); return;
+  }
+  // drawing
+  if(curPath.length>=2 && i===curPath[curPath.length-2]){
+    curPath.pop(); renderNl(); return;
+  }
+  var last=curPath[curPath.length-1];
+  var r=Math.floor(last/COLS), c=last%COLS, r2=Math.floor(i/COLS), c2=i%COLS;
+  if(Math.abs(r-r2)+Math.abs(c-c2)!==1) return;
+  if(curPath.indexOf(i)>=0) return;
+  // allowed end: matching number
+  if(numAt[i]>=0){
+    if(numAt[i]!==curPair || i===curPath[0]){
+      msgEl.className='bad'; msgEl.textContent='That number belongs to another pair. Follow it back and end on your matching number.';
+      return;
+    }
+    if(curPath.length<2) return;
+    // success for this pair
+    curPath.push(i);
+    pairs[curPair].cells=curPath.slice();
+    for(var k=0;k<curPath.length;k++){
+      if(numAt[curPath[k]]>=0 && numAt[curPath[k]]!==curPair){ /* impossible */ }
+      occ[curPath[k]]=curPair;
+    }
+    curPair=-1; curPath=[];
+    msgEl.className='';
+    renderNl();
+    var done=0; for(var p=0;p<pairs.length;p++) if(pairs[p].cells.length) done++;
+    if(done===pairs.length){
+      busy=true; solvedCount++;
+      score+=120; setScore(score);
+      msgEl.className='good'; msgEl.textContent='All pairs linked! +120 points — new grid incoming…';
+      setTimeout(function(){ newPuzzle(); }, 1200);
+    } else {
+      msgEl.textContent='Pair linked! Connect the next number pair.';
+    }
+    return;
+  }
+  if(occ[i]>=0 || numAt[i]>=0) return;
+  curPath.push(i); renderNl();
+}
+boardEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  clickCell(Number(b.getAttribute('data-i')));
+});
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ restartCurrent(); } });
+function startGame(){ score=0; setScore(0); solvedCount=0; newPuzzle(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

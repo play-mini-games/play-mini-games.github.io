@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Glyph Matrix — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#E9E4FF 0%,#FAF7F2 68%)}
+#gmwrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:50px 10px 10px;width:100%}
+#gmlives{font-size:.85rem;font-weight:800;color:#C2410C;letter-spacing:.12em}
+#gmstreak{letter-spacing:0;color:#5B5478;margin-left:8px}
+#gmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(72vw,42vh,270px);background:#1F1D52;padding:7px;border-radius:16px;box-shadow:0 10px 22px rgba(31,29,82,.22)}
+.gmcell{aspect-ratio:1;border-radius:10px;background:#FFF7E6;display:flex;align-items:center;justify-content:center;padding:8%}
+.gmcell svg{width:100%;height:100%;display:block}
+.gmcell.blank{background:#FFE9B8;box-shadow:inset 0 0 0 3px #F59E0B}
+.gmcell.blank::after{content:'?';font-weight:800;font-size:1.6rem;color:#C2410C}
+#gmask{font-size:.8rem;font-weight:800;color:#6C6390}
+#gmopts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(88vw,360px)}
+#gmopts button{border:0;border-radius:12px;background:#FFF7E6;padding:8%;cursor:pointer;box-shadow:0 3px 8px rgba(31,29,82,.12)}
+#gmopts button svg{width:100%;height:100%;display:block}
+#gmopts button:active{transform:scale(.95)}
+#gmopts button.right{background:#DCFCE7;box-shadow:inset 0 0 0 3px #16A34A}
+#gmopts button.bad{background:#FFE0DA;box-shadow:inset 0 0 0 3px #DC2626}
+#gmmsg{min-height:20px;font-size:.84rem;font-weight:800;color:#15803D}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="gmwrap">
+  <div id="gmlives">♥♥♥ <span id="gmstreak">Streak 0</span></div>
+  <div id="gmgrid"></div>
+  <div id="gmask">Which glyph completes the grid?</div>
+  <div id="gmopts"></div>
+  <div id="gmmsg"></div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Glyph Matrix</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Glyph Matrix</h1>
+    <p>Study the 3×3 grid of shapes: every row and column holds each shape and each colour once. Pick the tile that completes the pattern.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_glyph-matrix_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var gridEl=$('gmgrid'), optsEl=$('gmopts'), msgEl=$('gmmsg'), livesEl=$('gmlives');
+var SHAPES=['circle','square','triangle','diamond'];
+var COLORS=['#EF4444','#2563EB','#16A34A','#F59E0B'];
+var lives=3, streak=0, score=0, answer=null, options=[], ready=true, gridSol=[];
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function glyphSVG(shape,color){
+  var inner='';
+  if(shape==='circle') inner='<circle cx="20" cy="20" r="13" fill="'+color+'"/><circle cx="16" cy="16" r="3.5" fill="rgba(255,255,255,.55)"/>';
+  else if(shape==='square') inner='<rect x="7" y="7" width="26" height="26" rx="4" fill="'+color+'"/><rect x="12" y="12" width="6" height="6" rx="2" fill="rgba(255,255,255,.5)"/>';
+  else if(shape==='triangle') inner='<polygon points="20,6 34,33 6,33" fill="'+color+'"/><polygon points="20,15 26,27 14,27" fill="rgba(255,255,255,.45)"/>';
+  else inner='<polygon points="20,4 36,20 20,36 4,20" fill="'+color+'"/><polygon points="20,12 27,20 20,28 13,20" fill="rgba(255,255,255,.45)"/>';
+  return '<svg viewBox="0 0 40 40" aria-hidden="true">'+inner+'</svg>';
+}
+function makeRound(){
+  var sh=SHAPES.slice(); shuffle(sh);
+  var cols=COLORS.slice(); shuffle(cols);
+  gridSol=[];
+  for(var r=0;r<3;r++){
+    for(var c=0;c<3;c++){
+      gridSol.push({shape:sh[(c+r)%4], color:cols[(c+2*r)%4]});
+    }
+  }
+  // Note: (c+r)%4 for r,c in 0..2 hits 0..3 edges? indices 0..3 only, but rows/cols must be all distinct
+  // Rebuild with proper Latin square over 3 symbols (use first 3 of shuffled shapes/colors)
+  sh=sh.slice(0,3); cols=cols.slice(0,3);
+  gridSol=[];
+  for(var r2=0;r2<3;r2++) for(var c2=0;c2<3;c2++) gridSol.push({shape:sh[(c2+r2)%3], color:cols[(c2+2*r2)%3]});
+  var blank=8; // bottom-right
+  answer=gridSol[blank];
+  options=[answer];
+  var tried=0;
+  while(options.length<4 && tried<60){
+    tried++;
+    var cand={shape:SHAPES[Math.floor(Math.random()*4)], color:COLORS[Math.floor(Math.random()*4)]};
+    var dup=false;
+    for(var k=0;k<options.length;k++) if(options[k].shape===cand.shape && options[k].color===cand.color) dup=true;
+    if(!dup) options.push(cand);
+  }
+  shuffle(options);
+  var h='';
+  for(var i=0;i<9;i++){
+    if(i===blank){ h+='<div class="gmcell blank"></div>'; continue; }
+    h+='<div class="gmcell">'+glyphSVG(gridSol[i].shape, gridSol[i].color)+'</div>';
+  }
+  gridEl.innerHTML=h;
+  var oh='';
+  for(var o=0;o<options.length;o++) oh+='<button type="button" data-o="'+o+'">'+glyphSVG(options[o].shape, options[o].color)+'</button>';
+  optsEl.innerHTML=oh;
+  msgEl.textContent=''; ready=true;
+}
+function renderLives(){
+  var hearts=''; for(var i=0;i<lives;i++) hearts+='♥';
+  livesEl.innerHTML=(hearts||'—')+' <span id="gmstreak">Streak '+streak+'</span>';
+}
+function pickGlyph(o){
+  if(paused || !ready) return;
+  ready=false;
+  var cand=options[o];
+  var ok=cand.shape===answer.shape && cand.color===answer.color;
+  var btns=optsEl.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    var op=options[i];
+    if(op.shape===answer.shape && op.color===answer.color) btns[i].classList.add('right');
+    if(i===o && !ok) btns[i].classList.add('bad');
+  }
+  if(ok){
+    streak++;
+    var gain=10+Math.min(20, streak*2);
+    score+=gain; setScore(score);
+    msgEl.textContent='Correct! +'+gain+' points';
+    setTimeout(function(){ if(!paused){ makeRound(); renderLives(); } }, 650);
+  } else {
+    lives--; streak=0; renderLives();
+    msgEl.textContent='Not quite — look at the missing shape and colour.';
+    if(lives<=0){
+      msgEl.textContent='Final score '+score+' — press Restart for another run.';
+      setTimeout(function(){ if(!paused) overlayEl.classList.remove('hide'); }, 1000);
+    } else {
+      setTimeout(function(){ if(!paused){ makeRound(); renderLives(); } }, 1000);
+    }
+  }
+}
+optsEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  pickGlyph(Number(b.getAttribute('data-o')));
+});
+document.addEventListener('keydown', function(e){
+  if(paused || !ready) return;
+  if(e.key>='1' && e.key<='4'){
+    var btns=optsEl.querySelectorAll('button'); var idx=Number(e.key)-1;
+    if(btns[idx]) pickGlyph(idx);
+  }
+});
+function startGame(){ lives=3; streak=0; score=0; setScore(0); renderLives(); makeRound(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

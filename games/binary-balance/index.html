@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Binary Balance — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#E7E9FF 0%,#FAF7F2 68%)}
+#bbwrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:50px 8px 12px;width:100%}
+#bbsub{font-size:.8rem;font-weight:800;color:#6C6390}
+#bbgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(86vw,52vh,330px);aspect-ratio:1;background:#1F1D52;padding:6px;border-radius:16px;box-shadow:0 10px 22px rgba(31,29,82,.22)}
+#bbgrid button{border:0;border-radius:8px;background:#F7F3EA;font:inherit;font-weight:800;font-size:clamp(1rem,3.6vw,1.4rem);cursor:pointer;padding:0;color:#1F1D52}
+#bbgrid button.v1{background:#C7D2FE;color:#1E3A8A}
+#bbgrid button.v0{background:#FDE2C8;color:#9A3412}
+#bbgrid button.given{box-shadow:inset 0 0 0 2px rgba(31,29,82,.18);cursor:default}
+#bbgrid button.bad{background:#FFD0CA;color:#B91C1C;box-shadow:inset 0 0 0 3px #DC2626}
+#bbmsg{font-size:.82rem;font-weight:800;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#bbmsg.good{color:#15803D}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="bbwrap">
+  <div id="bbsub">Fill 0s and 1s · Cleared 0</div>
+  <div id="bbgrid"></div>
+  <div id="bbmsg">Tap a cell to cycle 1 → 0 → empty. No three equal neighbours in any row or column.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Binary Balance</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Binary Balance</h1>
+    <p>Fill the 6×6 grid with 0s and 1s so no row or column has three of a kind in a row, and every row and column holds three 0s and three 1s.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_binary-balance_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var gridEl=$('bbgrid'), subEl=$('bbsub'), msgEl=$('bbmsg');
+var N=6, sol=[], board=[], given=[], score=0, solvedCount=0, busy=false;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function validRows(){
+  var out=[];
+  for(var m=0;m<64;m++){
+    var r=[], ones=0;
+    for(var i=5;i>=0;i--){ r.push((m>>i)&1); }
+    for(var k=0;k<6;k++) ones+=r[k];
+    if(ones!==3) continue;
+    var ok=true;
+    for(var k2=0;k2<4;k2++) if(r[k2]===r[k2+1] && r[k2+1]===r[k2+2]) ok=false;
+    if(ok) out.push(r);
+  }
+  return out;
+}
+function genSolution(){
+  var rows=validRows();
+  var res=[];
+  function dfs(r){
+    if(r===6){
+      for(var c=0;c<6;c++){ var ones=0; for(var k=0;k<6;k++) ones+=res[k][c]; if(ones!==3) return false; }
+      return true;
+    }
+    var cand=shuffle(rows.slice());
+    for(var ci=0;ci<cand.length;ci++){
+      var row=cand[ci], ok=true;
+      for(var c=0;c<6;c++){
+        var col=[]; for(var k=0;k<r;k++) col.push(res[k][c]); col.push(row[c]);
+        var ones=0; for(var z=0;z<col.length;z++) ones+=col[z];
+        if(ones>3 || col.length-ones>3){ ok=false; break; }
+        if(col.length>=3 && col[col.length-1]===col[col.length-2] && col[col.length-2]===col[col.length-3]){ ok=false; break; }
+      }
+      if(!ok) continue;
+      res.push(row);
+      if(dfs(r+1)) return true;
+      res.pop();
+    }
+    return false;
+  }
+  for(var t=0;t<200;t++){ res=[]; if(dfs(0)) return res; }
+  return res;
+}
+function newPuzzle(){
+  sol=genSolution();
+  board=[]; given=[];
+  for(var r=0;r<6;r++){ for(var c=0;c<6;c++){ board.push(sol[r][c]); given.push(true); } }
+  var order=[]; for(var i=0;i<36;i++) order.push(i); shuffle(order);
+  var removed=0;
+  for(var k=0;k<order.length && removed<18;k++){ var idx=order[k]; board[idx]=-1; given[idx]=false; removed++; }
+  busy=false; msgEl.className=''; msgEl.textContent='Tap a cell to cycle 1 → 0 → empty. No three equal neighbours in any row or column.';
+  renderBb();
+}
+function violation(){
+  var bad=[]; for(var i=0;i<36;i++) bad.push(false);
+  for(var r=0;r<6;r++){
+    for(var c=0;c<4;c++){
+      var a=board[r*6+c], b=board[r*6+c+1], d=board[r*6+c+2];
+      if(a>=0 && a===b && b===d){ bad[r*6+c]=bad[r*6+c+1]=bad[r*6+c+2]=true; }
+    }
+    var ones=0, zeros=0;
+    for(var c2=0;c2<6;c2++){ if(board[r*6+c2]===1) ones++; if(board[r*6+c2]===0) zeros++; }
+    if(ones>3 || zeros>3){ for(var c3=0;c3<6;c3++){ if(board[r*6+c3]>=0) bad[r*6+c3]=true; } }
+  }
+  for(var c4=0;c4<6;c4++){
+    for(var r2=0;r2<4;r2++){
+      var x=board[r2*6+c4], y=board[(r2+1)*6+c4], z=board[(r2+2)*6+c4];
+      if(x>=0 && x===y && y===z){ bad[r2*6+c4]=bad[(r2+1)*6+c4]=bad[(r2+2)*6+c4]=true; }
+    }
+    var o2=0, z2=0;
+    for(var r3=0;r3<6;r3++){ if(board[r3*6+c4]===1) o2++; if(board[r3*6+c4]===0) z2++; }
+    if(o2>3 || z2>3){ for(var r4=0;r4<6;r4++){ if(board[r4*6+c4]>=0) bad[r4*6+c4]=true; } }
+  }
+  return bad;
+}
+function renderBb(){
+  var bad=violation();
+  var h='';
+  for(var i=0;i<36;i++){
+    var v=board[i], cls='';
+    if(v===1) cls+=' v1'; else if(v===0) cls+=' v0';
+    if(given[i]) cls+=' given';
+    if(bad[i]) cls+=' bad';
+    h+='<button type="button" class="'+cls+'" data-i="'+i+'">'+(v>=0?v:'')+'</button>';
+  }
+  gridEl.innerHTML=h;
+  subEl.textContent='Fill 0s and 1s · Cleared '+solvedCount;
+}
+function clickBb(i){
+  if(paused || busy || given[i]) return;
+  // cycle: empty(-1) -> 1 -> 0 -> empty
+  board[i] = board[i]===-1 ? 1 : (board[i]===1 ? 0 : -1);
+  renderBb();
+  var bad=violation(), full=true;
+  for(var k=0;k<36;k++){ if(board[k]===-1) full=false; }
+  if(full && !bad.some(Boolean)){
+    busy=true; solvedCount++;
+    score+=120; setScore(score);
+    msgEl.className='good'; msgEl.textContent='Balanced! +120 points — new grid incoming…';
+    setTimeout(function(){ newPuzzle(); }, 1200);
+  } else {
+    msgEl.className=''; msgEl.textContent='Tap a cell to cycle 1 → 0 → empty. No three equal neighbours in any row or column.';
+  }
+}
+gridEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  clickBb(Number(b.getAttribute('data-i')));
+});
+function startGame(){ score=0; setScore(0); solvedCount=0; newPuzzle(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

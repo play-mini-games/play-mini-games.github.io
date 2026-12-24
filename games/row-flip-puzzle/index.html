@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Row Flip Puzzle — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#FFE7D1 0%,#FAF7F2 68%)}
+#rfwrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:50px 8px 12px;width:100%}
+#rfsub{font-size:.8rem;font-weight:800;color:#6C6390}
+#rfboard{display:grid;grid-template-columns:34px repeat(5,1fr);gap:4px;width:min(90vw,52vh,330px);background:#1F1D52;padding:6px;border-radius:16px;box-shadow:0 10px 22px rgba(31,29,82,.22)}
+.rfh{aspect-ratio:1;border:0;border-radius:8px;background:#4B3FA8;color:#fff;font:inherit;font-weight:800;font-size:.8rem;cursor:pointer;padding:0}
+.rfh:active{transform:scale(.93)}
+.rfcorner{background:transparent}
+.rftile{aspect-ratio:1;border-radius:8px;background:#FFF7E6;box-shadow:inset 0 0 0 2px #EADCC4;transition:background .18s,transform .18s}
+.rftile.on{background:#F59E0B;box-shadow:inset 0 -4px 0 #B45309,inset 0 3px 0 #FDE68A}
+.rftile.pop{transform:scale(.86)}
+#rfnew{border:0;border-radius:999px;padding:8px 18px;font:inherit;font-weight:800;font-size:.78rem;background:#C2410C;color:#fff;cursor:pointer}
+#rfmsg{font-size:.82rem;font-weight:800;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#rfmsg.good{color:#15803D}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="rfwrap">
+  <div id="rfsub">Flips 0 · Make every tile gold</div>
+  <div id="rfboard"></div>
+  <div id="rfbtns"><button type="button" id="rfnew">New board</button></div>
+  <div id="rfmsg">Flip rows and columns until all 25 tiles match.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Row Flip Puzzle</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Row Flip Puzzle</h1>
+    <p>Tap the numbered row and column buttons to flip every tile in that line. Make the whole 5×5 board one single colour in as few flips as you can.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_row-flip-puzzle_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var boardEl=$('rfboard'), subEl=$('rfsub'), msgEl=$('rfmsg');
+var N=5, board=[], flips=0, solvedCount=0, score=0, busy=false;
+function newBoard(){
+  board=[]; for(var i=0;i<N*N;i++) board.push(0);
+  var k=4+Math.floor(Math.random()*4);
+  for(var j=0;j<k;j++){
+    var isRow=Math.random()<.5, idx=Math.floor(Math.random()*N);
+    if(isRow) flipRow(idx); else flipCol(idx);
+  }
+  var count=0; for(var z=0;z<N*N;z++) count+=board[z];
+  if(count===0 || count===N*N){ flipRow(Math.floor(Math.random()*N)); }
+  flips=0; busy=false; msgEl.className=''; msgEl.textContent='Flip rows and columns until all 25 tiles match.';
+  renderRf();
+}
+function flipRow(r){ for(var c=0;c<N;c++) board[r*N+c]=1-board[r*N+c]; }
+function flipCol(c){ for(var r=0;r<N;r++) board[r*N+c]=1-board[r*N+c]; }
+function renderRf(){
+  var h='<div class="rfcorner"></div>';
+  for(var c=0;c<N;c++) h+='<button type="button" class="rfh" data-col="'+c+'">C'+(c+1)+'</button>';
+  for(var r=0;r<N;r++){
+    h+='<button type="button" class="rfh" data-row="'+r+'">R'+(r+1)+'</button>';
+    for(var c2=0;c2<N;c2++) h+='<div class="rftile'+(board[r*N+c2]?' on':'')+'"></div>';
+  }
+  boardEl.innerHTML=h;
+  subEl.textContent='Flips '+flips+' · Cleared '+solvedCount;
+}
+function checkDone(){
+  var first=board[0], same=true;
+  for(var i=1;i<N*N;i++) if(board[i]!==first){ same=false; break; }
+  if(!same || busy) return;
+  busy=true; solvedCount++;
+  var gain=Math.max(40, 130-Math.max(0,flips-5)*10);
+  score+=gain; setScore(score);
+  msgEl.className='good'; msgEl.textContent='One colour everywhere! +'+gain+' points — new board incoming…';
+  var tiles=boardEl.querySelectorAll('.rftile');
+  for(var j=0;j<tiles.length;j++) tiles[j].classList.add('pop');
+  setTimeout(function(){ newBoard(); }, 1100);
+}
+boardEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b || paused || busy) return;
+  if(b.hasAttribute('data-row')){ flipRow(Number(b.getAttribute('data-row'))); flips++; }
+  else if(b.hasAttribute('data-col')){ flipCol(Number(b.getAttribute('data-col'))); flips++; }
+  else return;
+  renderRf(); checkDone();
+});
+$('rfnew').addEventListener('click', function(){ if(paused||busy) return; newBoard(); });
+function startGame(){ score=0; setScore(0); solvedCount=0; newBoard(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>

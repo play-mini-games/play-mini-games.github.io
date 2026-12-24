@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Odd Tile Out — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#FFE6D5 0%,#FAF7F2 68%)}
+#otwrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 8px 10px;width:100%}
+#ottop{display:flex;justify-content:space-between;width:min(86vw,52vh,360px);font-size:.8rem;font-weight:800;color:#5B5478}
+#otbar{width:min(86vw,52vh,360px);height:8px;border-radius:999px;background:#EADCC4;overflow:hidden}
+#otfill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#EF4444);transition:width .1s linear}
+#otgrid{display:grid;gap:4px;width:min(86vw,52vh,360px);background:#1F1D52;padding:6px;border-radius:16px;box-shadow:0 10px 22px rgba(31,29,82,.22)}
+.ottile{aspect-ratio:1;border:0;border-radius:8px;background:#FFF7E6;cursor:pointer;padding:10%;display:flex;align-items:center;justify-content:center}
+.ottile svg{width:100%;height:100%;display:block}
+.ottile:active{transform:scale(.94)}
+.ottile.right{background:#C7F5DD;box-shadow:inset 0 0 0 3px #16A34A}
+.ottile.bad{background:#FFD0CA;box-shadow:inset 0 0 0 3px #DC2626}
+#otmsg{font-size:.82rem;font-weight:800;color:#5B5478;text-align:center;max-width:92vw;min-height:20px}
+#otmsg.good{color:#15803D}
+#otmsg.bad{color:#B91C1C}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="otwrap">
+  <div id="ottop"><span id="ottime">Time 20s</span><span id="otlevel">Round 1</span></div>
+  <div id="otbar"><div id="otfill"></div></div>
+  <div id="otgrid"></div>
+  <div id="otmsg">Tap the tile that looks different.</div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Odd Tile Out</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Odd Tile Out</h1>
+    <p>One tile in the grid is ever so slightly different. Spot it before the timer runs out — every right tap buys you more time.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_odd-tile-out_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var gridEl=$('otgrid'), msgEl=$('otmsg'), timeEl=$('ottime'), levelEl=$('otlevel'), fillEl=$('otfill');
+var round=1, timeLeft=20, score=0, odd=-1, gridN=4, busy=false, timer=null, scaleAmt=0, baseRot=0, oddRot=0;
+function glyphSVG(rot, scale, hue){
+  return '<svg viewBox="0 0 40 40" style="transform:rotate('+rot+'deg) scale('+scale+')"><rect x="7" y="7" width="26" height="26" rx="8" fill="'+hue+'" stroke="#1F1D52" stroke-width="2.5"/><circle cx="26" cy="13" r="4.2" fill="#FFF7E6"/><rect x="11" y="24" width="10" height="4" rx="2" fill="rgba(255,255,255,.65)"/></svg>';
+}
+function newRound(){
+  gridN = Math.min(5, 4 + Math.floor((round-1)/3));
+  var n=gridN*gridN;
+  odd=Math.floor(Math.random()*n);
+  baseRot=Math.floor(Math.random()*360);
+  var diff=Math.max(14, 34-round*2);
+  oddRot=baseRot+(Math.random()<.5?diff:-diff);
+  scaleAmt=Math.max(0.84, 0.94-round*0.008);
+  var hue=['#FB923C','#60A5FA','#34D399','#F472B6','#A78BFA'][Math.floor(Math.random()*5)];
+  var h='';
+  for(var i=0;i<n;i++){
+    if(i===odd) h+='<button type="button" class="ottile" data-i="'+i+'">'+glyphSVG(oddRot, scaleAmt, hue)+'</button>';
+    else h+='<button type="button" class="ottile" data-i="'+i+'">'+glyphSVG(baseRot, 1, hue)+'</button>';
+  }
+  gridEl.innerHTML=h;
+  gridEl.style.gridTemplateColumns='repeat('+gridN+',1fr)';
+  levelEl.textContent='Round '+round;
+  busy=false;
+  msgEl.className=''; msgEl.textContent='Tap the tile that looks different.';
+}
+function updateBar(){
+  timeEl.textContent='Time '+Math.ceil(timeLeft)+'s';
+  fillEl.style.width=Math.max(0, Math.min(100, timeLeft/20*100))+'%';
+}
+function tick(){
+  if(paused || busy) return;
+  timeLeft-=0.1;
+  updateBar();
+  if(timeLeft<=0){
+    timeLeft=0; updateBar();
+    busy=true;
+    msgEl.className='bad'; msgEl.textContent='Time up! Final score '+score+' — press Restart to play again.';
+    setTimeout(function(){ if(!paused) overlayEl.classList.remove('hide'); }, 800);
+  }
+}
+function tap(i){
+  if(paused || busy) return;
+  if(i===odd){
+    var btns=gridEl.querySelectorAll('button');
+    if(btns[i]) btns[i].classList.add('right');
+    var gain=15+round*2;
+    score+=gain; setScore(score);
+    timeLeft=Math.min(20, timeLeft+4);
+    msgEl.className='good'; msgEl.textContent='Sharp eye! +'+gain+' points, +4 seconds';
+    round++;
+    updateBar();
+    busy=true;
+    setTimeout(function(){ newRound(); }, 420);
+  } else {
+    var btns2=gridEl.querySelectorAll('button');
+    if(btns2[i]) btns2[i].classList.add('bad');
+    timeLeft=Math.max(0, timeLeft-3);
+    msgEl.className='bad'; msgEl.textContent='Not that one — 3 seconds lost.';
+    updateBar();
+  }
+}
+gridEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  tap(Number(b.getAttribute('data-i')));
+});
+function startGame(){ round=1; timeLeft=20; score=0; setScore(0); updateBar(); newRound(); if(!timer) timer=setInterval(tick,100); }
+function restartGame(){ overlayEl.classList.add('hide'); round=1; timeLeft=20; score=0; setScore(0); updateBar(); newRound(); }
+
+})();
+</script>
+</body>
+</html>

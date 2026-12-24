@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Sum Ten Grid — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#FAF7F2;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1F1D52;-webkit-user-select:none;user-select:none;touch-action:none}
+#mm-app{position:fixed;inset:0;overflow:hidden;background:#FAF7F2}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas{position:absolute;display:block;cursor:pointer}
+#mm-hud{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;align-items:center;gap:6px;pointer-events:none}
+.mm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);font-size:.78rem;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(31,29,82,.14);white-space:nowrap}
+.mm-chip b{font-size:.86rem}
+.mm-chip.mm-name{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.mm-gap{flex:1}
+#mm-hud button{pointer-events:auto;border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:.74rem;font-weight:800;background:rgba(255,255,255,.93);color:#1F1D52;border:1px solid rgba(31,29,82,.14);cursor:pointer;box-shadow:0 3px 10px rgba(31,29,82,.14)}
+#mm-hud button:active{transform:scale(.95)}
+.mm-btn{border:0;border-radius:14px;padding:12px 28px;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;background:#C2410C;color:#FFFFFF;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.mm-btn:active{transform:scale(.96)}
+#overlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:64px 18px 24px;background:linear-gradient(180deg, rgba(250,247,242,.96), rgba(250,247,242,.92))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.05;color:#1F1D52}
+#overlay p{margin:0;max-width:460px;font-size:.9rem;line-height:1.45;color:#5B5478}
+#pauseOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(31,29,82,.55);color:#fff;text-align:center}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.5rem}
+
+#stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 16%,#DDF6FF 0%,#FAF7F2 68%)}
+#sumwrap{display:flex;flex-direction:column;align-items:center;gap:9px;padding:48px 8px 12px;width:100%}
+#sumsub{font-size:.8rem;font-weight:800;color:#6C6390;text-align:center}
+#sgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(94vw,58vh,400px);aspect-ratio:1;padding:6px;border-radius:16px;background:#1F1D52;box-shadow:0 10px 24px rgba(31,29,82,.22)}
+#sgrid button{border:0;border-radius:8px;background:#fff;font:inherit;font-weight:800;font-size:clamp(.86rem,3.2vw,1.35rem);cursor:pointer;padding:0;line-height:1;transition:transform .1s,background .12s}
+#sgrid button.n1{color:#EF4444}#sgrid button.n2{color:#F97316}#sgrid button.n3{color:#D97706}#sgrid button.n4{color:#16A34A}#sgrid button.n5{color:#0D9488}#sgrid button.n6{color:#2563EB}#sgrid button.n7{color:#7C3AED}#sgrid button.n8{color:#DB2777}#sgrid button.n9{color:#4B5563}
+#sgrid button.sel{background:#FFE9B8;box-shadow:inset 0 0 0 3px #F59E0B;transform:scale(.94)}
+#sgrid button.gone{background:rgba(255,255,255,.14);color:transparent;cursor:default;box-shadow:none}
+#sumpick{font-size:.84rem;font-weight:800;color:#5B5478}
+#sumnow{color:#C2410C;font-size:1.05rem}
+</style>
+</head>
+<body>
+<div id="mm-app">
+  <div id="stage">
+
+<div id="sumwrap">
+  <div id="sumsub">Tap connected digits that add to 10</div>
+  <div id="sgrid" aria-label="Number grid"></div>
+  <div id="sumpick">Selected sum: <b id="sumnow">0</b></div>
+</div>
+  </div>
+  <div id="mm-hud">
+    <span class="mm-chip mm-name">Sum Ten Grid</span>
+    <span class="mm-chip">Score <b id="score">0</b></span>
+    <span class="mm-chip">Best <b id="best">0</b></span>
+    <span class="mm-gap"></span>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="overlay">
+    <h1>Sum Ten Grid</h1>
+    <p>Tap a connected path of neighbouring digits whose total is exactly ten to clear them. Chain diagonals too and clear the whole board.</p>
+    <button type="button" id="startBtn" class="mm-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="mm-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var scoreEl=$('score'),bestEl=$('best'),overlayEl=$('overlay'),pauseOverlay=$('pauseOverlay'),pauseBtn=$('pauseBtn');
+var paused=false;
+var mmStoreKey='gx_sum-ten-grid_best';
+function getBest(){ try{ return Number(localStorage.getItem(mmStoreKey)||0)||0; }catch(e){ return 0; } }
+function showBest(v){ bestEl.textContent=v; }
+function setBest(v){ try{ localStorage.setItem(mmStoreKey,String(v)); }catch(e){} }
+function setScore(v){ scoreEl.textContent=v; if(v>getBest()){ setBest(v); } showBest(getBest()); }
+var mmPauseHook=null;
+function setPaused(v){ paused=!!v; pauseOverlay.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; if(mmPauseHook) mmPauseHook(paused); }
+pauseBtn.addEventListener('click',function(){ setPaused(!paused); });
+$('resumeBtn').addEventListener('click',function(){ setPaused(false); });
+$('restartBtn').addEventListener('click',function(){ setPaused(false); if(typeof restartGame==='function') restartGame(); });
+$('startBtn').addEventListener('click',function(){ overlayEl.classList.add('hide'); if(typeof startGame==='function') startGame(); });
+showBest(getBest());
+
+
+var gridEl=$('sgrid'), subEl=$('sumsub'), sumEl=$('sumnow');
+var N=7, cells=[], picks=[], score=0, busy=false;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function newBoard(){
+  cells=[];
+  var pool=[]; for(var d=1;d<=9;d++) for(var k=0;k<5;k++) pool.push(d);
+  shuffle(pool);
+  for(var i=0;i<N*N;i++) cells.push(pool[i%pool.length]);
+  picks=[]; busy=false;
+  renderSum();
+}
+function renderSum(){
+  var h='';
+  for(var i=0;i<N*N;i++){
+    var v=cells[i];
+    if(!v){ h+='<button type="button" class="gone" data-i="'+i+'" disabled></button>'; continue; }
+    var cls='n'+v+(picks.indexOf(i)>=0?' sel':'');
+    h+='<button type="button" class="'+cls+'" data-i="'+i+'">'+v+'</button>';
+  }
+  gridEl.innerHTML=h;
+  var s=0; for(var k=0;k<picks.length;k++) s+=cells[picks[k]];
+  sumEl.textContent=s;
+  subEl.textContent='Score '+score+' · Cleared '+clearedCount()+'/'+(N*N);
+}
+function clearedCount(){ var n=0; for(var i=0;i<N*N;i++) if(!cells[i]) n++; return n; }
+function adjacent(a,b){ var r1=Math.floor(a/N), c1=a%N, r2=Math.floor(b/N), c2=b%N; return Math.abs(r1-r2)<=1 && Math.abs(c1-c2)<=1 && a!==b; }
+function hasMove(){
+  var used={};
+  function dfs(start, idx, sum){
+    if(sum===10) return true;
+    if(sum>10) return false;
+    var r=Math.floor(idx/N), c=idx%N;
+    for(var dr=-1;dr<=1;dr++) for(var dc=-1;dc<=1;dc++){
+      if(dr===0&&dc===0) continue;
+      var rr=r+dr, cc=c+dc; if(rr<0||rr>=N||cc<0||cc>=N) continue;
+      var j=rr*N+cc; if(!cells[j] || used[j]) continue;
+      used[j]=1;
+      if(dfs(start, j, sum+cells[j])) return true;
+      used[j]=0;
+    }
+    return false;
+  }
+  for(var i=0;i<N*N;i++){ if(!cells[i]) continue; used[i]=1; if(dfs(i,i,cells[i])){ used[i]=0; return true; } used[i]=0; }
+  return false;
+}
+function pick(i){
+  if(paused || busy || !cells[i]) return;
+  var pos=picks.indexOf(i);
+  if(pos>=0){
+    picks=picks.slice(0,pos);
+    renderSum(); return;
+  }
+  if(picks.length===0){ picks=[i]; renderSum(); return; }
+  var last=picks[picks.length-1];
+  if(!adjacent(last,i)){ picks=[i]; renderSum(); return; }
+  var s=0; for(var k=0;k<picks.length;k++) s+=cells[picks[k]];
+  if(s+cells[i]>10){ picks=[i]; renderSum(); return; }
+  picks.push(i);
+  if(s+cells[i]===10){
+    var cleared=picks.slice();
+    for(var k2=0;k2<cleared.length;k2++) cells[cleared[k2]]=0;
+    var gain=cleared.length*5;
+    score+=gain; setScore(score);
+    picks=[]; renderSum();
+    if(!hasMove()){
+      score+=30; setScore(score);
+      busy=true;
+      subEl.textContent='Board cleared! +30 bonus — dealing a new grid…';
+      setTimeout(function(){ newBoard(); }, 1000);
+    }
+  } else {
+    renderSum();
+  }
+}
+gridEl.addEventListener('click', function(e){
+  var b=e.target.closest('button'); if(!b || b.disabled) return;
+  pick(Number(b.getAttribute('data-i')));
+});
+function startGame(){ score=0; setScore(0); newBoard(); }
+function restartGame(){ overlayEl.classList.add('hide'); startGame(); }
+
+})();
+</script>
+</body>
+</html>
