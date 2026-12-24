@@ -29,7 +29,18 @@ gtag('consent', 'default', {
   wait_for_update: 500
 });
 </script>
-<meta property="og:image" content="https://play-mini-games.github.io/img/covers/light-flip-grid.svg">
+<script>
+(function () {
+  if (window.location.hostname !== 'play-mini-games.github.io') { return; }
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJGCBTW8VC';
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', 'G-CJGCBTW8VC');
+})();
+</script>
+<meta property="og:image" content="https://play-mini-games.github.io/img/covers/light-flip-grid.webp">
 </head>
 <body class="page-game">
 <a class="mm-skip" href="#main">Skip to main content</a>
@@ -49,22 +60,17 @@ gtag('consent', 'default', {
       <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
     </button>
     <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-dot" aria-hidden="true"></span>
       <span class="mm-wordmark-name">MindMint</span>
-      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
     <nav class="mm-topnav" aria-label="Main navigation">
-      <a class="mm-toplink" href="/#games">All Puzzles</a>
-      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
-<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
-<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
-
       <a class="mm-toplink" href="/about/">About</a>
       <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
-    <span class="mm-masthead-rule" aria-hidden="true"></span>
+    <a class="mm-playbtn" href="/#games">Play free</a>
   </div>
   <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
-    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link" href="/#games">All puzzles</a>
     <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
 <a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
 <a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
@@ -151,59 +157,43 @@ gtag('consent', 'default', {
 
 <section class="mm-more" aria-label="Related puzzles">
   <h2 class="mm-dept-title">More Grid &amp; Visual Logic puzzles</h2>
-  <ol class="mm-index">
-    <li class="mm-row">
-  <a class="mm-row-link" href="/game/safe-sweep/">
-    <span class="mm-row-no">01</span>
-    <img class="mm-row-img" src="/img/covers/safe-sweep.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Grid &amp; Visual Logic</span>
-      <span class="mm-row-title">Safe Sweep</span>
-      <span class="mm-row-sum">Clear a 9×9 minefield using logic and number clues — your first tap is always safe.</span>
+  <div class="mm-wall mm-wall-more">
+    <li class="mm-card">
+  <a class="mm-card-link" href="/game/safe-sweep/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/safe-sweep.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Medium</span>
+    <span class="mm-card-name">Safe Sweep</span>
   </a>
 </li>
-<li class="mm-row">
-  <a class="mm-row-link" href="/game/pixel-logic/">
-    <span class="mm-row-no">02</span>
-    <img class="mm-row-img" src="/img/covers/pixel-logic.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Grid &amp; Visual Logic</span>
-      <span class="mm-row-title">Pixel Logic</span>
-      <span class="mm-row-sum">Reveal tiny pixel pictures from row and column clues in four 5×5 nonograms.</span>
+<li class="mm-card">
+  <a class="mm-card-link" href="/game/pixel-logic/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/pixel-logic.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Easy to learn</span>
+    <span class="mm-card-name">Pixel Logic</span>
   </a>
 </li>
-<li class="mm-row">
-  <a class="mm-row-link" href="/game/slide-fifteen/">
-    <span class="mm-row-no">03</span>
-    <img class="mm-row-img" src="/img/covers/slide-fifteen.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Grid &amp; Visual Logic</span>
-      <span class="mm-row-title">Fifteen Slide</span>
-      <span class="mm-row-sum">Slide fifteen numbered tiles back into order on a solvable 4×4 tray.</span>
+<li class="mm-card">
+  <a class="mm-card-link" href="/game/slide-fifteen/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/slide-fifteen.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Medium</span>
+    <span class="mm-card-name">Fifteen Slide</span>
   </a>
 </li>
-<li class="mm-row">
-  <a class="mm-row-link" href="/game/slide-and-double/">
-    <span class="mm-row-no">04</span>
-    <img class="mm-row-img" src="/img/covers/slide-and-double.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Number Puzzles</span>
-      <span class="mm-row-title">Slide &amp; Double</span>
-      <span class="mm-row-sum">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</span>
+<li class="mm-card">
+  <a class="mm-card-link" href="/game/slide-and-double/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/slide-and-double.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Easy to learn</span>
+    <span class="mm-card-name">Slide &amp; Double</span>
   </a>
 </li>
 
-  </ol>
+  </div>
 </section>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Light Flip Grid", "description": "Flip lights and their neighbours on a 5x5 grid until every light is off. A free, endlessly generated logic puzzle for all ages.", "url": "https://play-mini-games.github.io/game/light-flip-grid/", "image": "https://play-mini-games.github.io/img/covers/light-flip-grid.svg", "genre": "Grid & Visual Logic", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Light Flip Grid", "description": "Flip lights and their neighbours on a 5x5 grid until every light is off. A free, endlessly generated logic puzzle for all ages.", "url": "https://play-mini-games.github.io/game/light-flip-grid/", "image": "https://play-mini-games.github.io/img/covers/light-flip-grid.webp", "genre": "Grid & Visual Logic", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is every Light Flip Grid puzzle solvable?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each puzzle is created by applying eleven random flips to an all-off grid, so the starting layout can always be cleared. There are no impossible boards."}}, {"@type": "Question", "name": "Why does one tap change several lights?", "acceptedAnswer": {"@type": "Answer", "text": "Each tap flips the selected light plus the lights directly above, below, left and right. A corner affects three lights, an edge four and a centre cell five."}}, {"@type": "Question", "name": "Does Restart give me a new puzzle?", "acceptedAnswer": {"@type": "Answer", "text": "No. Restart this puzzle returns to the same starting layout and resets your move counter. Use New puzzle to generate a different board."}}, {"@type": "Question", "name": "Is there a move limit?", "acceptedAnswer": {"@type": "Answer", "text": "No. The move counter simply records how many taps you used. Take your time, restart the same puzzle as often as you like, and try to solve it in fewer moves."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Grid & Visual Logic", "item": "https://play-mini-games.github.io/category/grid-logic/"}, {"@type": "ListItem", "position": 3, "name": "Light Flip Grid", "item": "https://play-mini-games.github.io/game/light-flip-grid/"}]}</script>
 

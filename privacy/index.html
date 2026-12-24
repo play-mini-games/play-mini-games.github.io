@@ -29,6 +29,17 @@ gtag('consent', 'default', {
   wait_for_update: 500
 });
 </script>
+<script>
+(function () {
+  if (window.location.hostname !== 'play-mini-games.github.io') { return; }
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJGCBTW8VC';
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', 'G-CJGCBTW8VC');
+})();
+</script>
 
 </head>
 <body class="page-privacy">
@@ -49,22 +60,17 @@ gtag('consent', 'default', {
       <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
     </button>
     <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-dot" aria-hidden="true"></span>
       <span class="mm-wordmark-name">MindMint</span>
-      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
     <nav class="mm-topnav" aria-label="Main navigation">
-      <a class="mm-toplink" href="/#games">All Puzzles</a>
-      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
-<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
-<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
-
       <a class="mm-toplink" href="/about/">About</a>
       <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
-    <span class="mm-masthead-rule" aria-hidden="true"></span>
+    <a class="mm-playbtn" href="/#games">Play free</a>
   </div>
   <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
-    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link" href="/#games">All puzzles</a>
     <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
 <a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
 <a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>

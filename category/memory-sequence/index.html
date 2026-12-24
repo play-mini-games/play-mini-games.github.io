@@ -29,6 +29,17 @@ gtag('consent', 'default', {
   wait_for_update: 500
 });
 </script>
+<script>
+(function () {
+  if (window.location.hostname !== 'play-mini-games.github.io') { return; }
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJGCBTW8VC';
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', 'G-CJGCBTW8VC');
+})();
+</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Memory & Sequence", "item": "https://play-mini-games.github.io/category/memory-sequence/"}]}</script>
 </head>
 <body class="page-category">
@@ -49,22 +60,17 @@ gtag('consent', 'default', {
       <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
     </button>
     <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-dot" aria-hidden="true"></span>
       <span class="mm-wordmark-name">MindMint</span>
-      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
     <nav class="mm-topnav" aria-label="Main navigation">
-      <a class="mm-toplink" href="/#games">All Puzzles</a>
-      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
-<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
-<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
-
       <a class="mm-toplink" href="/about/">About</a>
       <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
-    <span class="mm-masthead-rule" aria-hidden="true"></span>
+    <a class="mm-playbtn" href="/#games">Play free</a>
   </div>
   <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
-    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link" href="/#games">All puzzles</a>
     <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
 <a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
 <a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
@@ -89,38 +95,30 @@ gtag('consent', 'default', {
 </section>
 <section class="mm-department">
   <h2 class="mm-dept-title">The Memory &amp; Sequence index</h2>
-  <ol class="mm-index">
-    <li class="mm-row">
-  <a class="mm-row-link" href="/game/pair-recall/">
-    <span class="mm-row-no">01</span>
-    <img class="mm-row-img" src="/img/covers/pair-recall.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Memory &amp; Sequence</span>
-      <span class="mm-row-title">Pair Recall</span>
-      <span class="mm-row-sum">Find all eight symbol pairs on a 4×4 board and beat your fewest-moves record.</span>
+  <div class="mm-wall mm-wall-more">
+    <li class="mm-card">
+  <a class="mm-card-link" href="/game/pair-recall/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/pair-recall.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Easy</span>
+    <span class="mm-card-name">Pair Recall</span>
   </a>
 </li>
-<li class="mm-row">
-  <a class="mm-row-link" href="/game/echo-sequence/">
-    <span class="mm-row-no">02</span>
-    <img class="mm-row-img" src="/img/covers/echo-sequence.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Memory &amp; Sequence</span>
-      <span class="mm-row-title">Echo Sequence</span>
-      <span class="mm-row-sum">Watch the four pads flash, then repeat the growing pattern from memory.</span>
+<li class="mm-card">
+  <a class="mm-card-link" href="/game/echo-sequence/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/echo-sequence.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Easy to learn</span>
+    <span class="mm-card-name">Echo Sequence</span>
   </a>
 </li>
 
-  </ol>
+  </div>
 </section>
 <section class="mm-rubrics-wrap">
   <h2 class="mm-dept-title">Other sections</h2>
-  <div class="mm-rubrics"><a class="mm-rubric" href="/category/number-puzzles/">Number Puzzles <span class="mm-rubric-n">4</span></a>
-<a class="mm-rubric" href="/category/grid-logic/">Grid &amp; Visual Logic <span class="mm-rubric-n">4</span></a>
+  <div class="mm-rubrics"><a class="mm-cat" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-cat" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
 </div>
 </section>
 

@@ -29,7 +29,18 @@ gtag('consent', 'default', {
   wait_for_update: 500
 });
 </script>
-<meta property="og:image" content="https://play-mini-games.github.io/img/covers/hanoi-stack.svg">
+<script>
+(function () {
+  if (window.location.hostname !== 'play-mini-games.github.io') { return; }
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJGCBTW8VC';
+  document.head.appendChild(ga);
+  gtag('js', new Date());
+  gtag('config', 'G-CJGCBTW8VC');
+})();
+</script>
+<meta property="og:image" content="https://play-mini-games.github.io/img/covers/hanoi-stack.webp">
 </head>
 <body class="page-game">
 <a class="mm-skip" href="#main">Skip to main content</a>
@@ -49,22 +60,17 @@ gtag('consent', 'default', {
       <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
     </button>
     <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-dot" aria-hidden="true"></span>
       <span class="mm-wordmark-name">MindMint</span>
-      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
     <nav class="mm-topnav" aria-label="Main navigation">
-      <a class="mm-toplink" href="/#games">All Puzzles</a>
-      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
-<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
-<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
-
       <a class="mm-toplink" href="/about/">About</a>
       <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
-    <span class="mm-masthead-rule" aria-hidden="true"></span>
+    <a class="mm-playbtn" href="/#games">Play free</a>
   </div>
   <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
-    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link" href="/#games">All puzzles</a>
     <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
 <a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
 <a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
@@ -151,59 +157,43 @@ gtag('consent', 'default', {
 
 <section class="mm-more" aria-label="Related puzzles">
   <h2 class="mm-dept-title">More Number Puzzles puzzles</h2>
-  <ol class="mm-index">
-    <li class="mm-row">
-  <a class="mm-row-link" href="/game/slide-and-double/">
-    <span class="mm-row-no">01</span>
-    <img class="mm-row-img" src="/img/covers/slide-and-double.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Number Puzzles</span>
-      <span class="mm-row-title">Slide &amp; Double</span>
-      <span class="mm-row-sum">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</span>
+  <div class="mm-wall mm-wall-more">
+    <li class="mm-card">
+  <a class="mm-card-link" href="/game/slide-and-double/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/slide-and-double.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Easy to learn</span>
+    <span class="mm-card-name">Slide &amp; Double</span>
   </a>
 </li>
-<li class="mm-row">
-  <a class="mm-row-link" href="/game/mini-sudoku/">
-    <span class="mm-row-no">02</span>
-    <img class="mm-row-img" src="/img/covers/mini-sudoku.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Number Puzzles</span>
-      <span class="mm-row-title">Mini Sudoku 6×6</span>
-      <span class="mm-row-sum">A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution.</span>
+<li class="mm-card">
+  <a class="mm-card-link" href="/game/mini-sudoku/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/mini-sudoku.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Medium</span>
+    <span class="mm-card-name">Mini Sudoku 6×6</span>
   </a>
 </li>
-<li class="mm-row">
-  <a class="mm-row-link" href="/game/code-breaker/">
-    <span class="mm-row-no">03</span>
-    <img class="mm-row-img" src="/img/covers/code-breaker.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Number Puzzles</span>
-      <span class="mm-row-title">Code Breaker</span>
-      <span class="mm-row-sum">Crack a four-colour secret code in eight guesses using logical feedback dots.</span>
+<li class="mm-card">
+  <a class="mm-card-link" href="/game/code-breaker/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/code-breaker.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Medium</span>
+    <span class="mm-card-name">Code Breaker</span>
   </a>
 </li>
-<li class="mm-row">
-  <a class="mm-row-link" href="/game/light-flip-grid/">
-    <span class="mm-row-no">04</span>
-    <img class="mm-row-img" src="/img/covers/light-flip-grid.svg" width="640" height="400" alt="">
-    <span class="mm-row-copy">
-      <span class="mm-row-cat">Grid &amp; Visual Logic</span>
-      <span class="mm-row-title">Light Flip Grid</span>
-      <span class="mm-row-sum">Flip lights and their neighbours until the whole 5×5 grid goes dark.</span>
+<li class="mm-card">
+  <a class="mm-card-link" href="/game/light-flip-grid/">
+    <span class="mm-card-media">
+      <img class="mm-card-img" src="/img/covers/light-flip-grid.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
-    <span class="mm-row-tag">Medium</span>
+    <span class="mm-card-name">Light Flip Grid</span>
   </a>
 </li>
 
-  </ol>
+  </div>
 </section>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Hanoi Stack", "description": "Move a tower of 3 to 6 discs across three pegs without ever placing a larger disc on a smaller one. Free Tower of Hanoi puzzle.", "url": "https://play-mini-games.github.io/game/hanoi-stack/", "image": "https://play-mini-games.github.io/img/covers/hanoi-stack.svg", "genre": "Number Puzzles", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Hanoi Stack", "description": "Move a tower of 3 to 6 discs across three pegs without ever placing a larger disc on a smaller one. Free Tower of Hanoi puzzle.", "url": "https://play-mini-games.github.io/game/hanoi-stack/", "image": "https://play-mini-games.github.io/img/covers/hanoi-stack.webp", "genre": "Number Puzzles", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the minimum number of moves for Tower of Hanoi?", "acceptedAnswer": {"@type": "Answer", "text": "For n discs the minimum is 2ⁿ − 1: 7 moves for three discs, 15 for four, 31 for five and 63 for six. The game compares your total with that number."}}, {"@type": "Question", "name": "Why can't I place a disc on a peg?", "acceptedAnswer": {"@type": "Answer", "text": "You can only move the top disc of a peg, and a larger disc may never sit on a smaller one. If the destination peg's top disc is smaller, the move is blocked."}}, {"@type": "Question", "name": "Can I change the number of discs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The buttons below the board restart the puzzle with three, four, five or six discs. The minimum move count updates automatically."}}, {"@type": "Question", "name": "Does the game show where to move?", "acceptedAnswer": {"@type": "Answer", "text": "No, it only tells you which disc you picked up and whether a move is legal. Use the recursive strategy in our guide to find the sequence yourself."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Number Puzzles", "item": "https://play-mini-games.github.io/category/number-puzzles/"}, {"@type": "ListItem", "position": 3, "name": "Hanoi Stack", "item": "https://play-mini-games.github.io/game/hanoi-stack/"}]}</script>
 
