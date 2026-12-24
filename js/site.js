@@ -170,7 +170,19 @@
     focusFromHash();
   }
 
-  function init() { initConsent(); initDrawer(); initGameReload(); initSearch(); }
+  function initSurprise() {
+    var btn = document.querySelector('[data-mm-surprise]');
+    if (!btn) { return; }
+    btn.addEventListener('click', function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('[data-mm-card] a'));
+      if (!links.length) { return; }
+      var pick = links[Math.floor(Math.random() * links.length)];
+      var href = pick.getAttribute('href');
+      if (href) { window.location.href = href; }
+    });
+  }
+
+  function init() { initConsent(); initDrawer(); initGameReload(); initSearch(); initSurprise(); }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

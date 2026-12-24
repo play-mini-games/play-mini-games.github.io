@@ -64,9 +64,15 @@ ul,ol{padding-left:1.25em}
 .mm-find:focus-within{box-shadow:4px 4px 0 var(--mm-amber)}
 
 /* Section heads */
-.mm-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 8px}
+.mm-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 8px}
 .mm-sec-title{font-size:1.06rem;margin:0}
 .mm-sec-note{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mm-muted);white-space:nowrap}
+
+.mm-surprise{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 12px;border:1.5px solid var(--mm-ink);border-radius:999px;background:var(--mm-card);color:var(--mm-ink);font-family:inherit;font-size:.64rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.mm-surprise:hover{background:var(--mm-ink);color:var(--mm-paper)}
+.mm-homefaq{margin:30px auto 0;max-width:68ch}
+.mm-homefaq-title{font-size:1.25rem;margin-bottom:10px}
+.mm-homefaq-list{display:grid;gap:10px}
 
 /* Puzzle packs — 2-col bordered index cards with real covers + real counts */
 .mm-packs{padding:0 2px}
