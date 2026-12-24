@@ -126,7 +126,17 @@
     var emptyEl = document.querySelector('[data-mm-empty]');
     var clearBtn = document.querySelector('[data-mm-search-clear]');
     var form = document.querySelector('[data-mm-search-form]');
+    var chipBar = document.querySelector('[data-mm-home-chips]');
+    var chipEls = chipBar ? Array.prototype.slice.call(chipBar.querySelectorAll('[data-mm-chip]')) : [];
+    var activeCat = 'all';
     var total = items.length;
+
+    function activeChip() {
+      for (var i = 0; i < chipEls.length; i++) {
+        if (chipEls[i].getAttribute('data-mm-chip') === activeCat) { return chipEls[i]; }
+      }
+      return null;
+    }
 
     function apply() {
       var raw = input.value || '';
@@ -134,18 +144,44 @@
       var tokens = q ? q.split(' ').filter(Boolean) : [];
       var shown = 0;
       items.forEach(function (item) {
-        var ok = tokens.every(function (t) { return tokenMatches(t, item.hay); });
+        var catOk = activeCat === 'all' || item.el.getAttribute('data-mm-cat') === activeCat;
+        var ok = catOk && tokens.every(function (t) { return tokenMatches(t, item.hay); });
         item.el.hidden = !ok;
         item.el.style.display = ok ? '' : 'none';
         if (ok) { shown++; }
       });
+      var filtering = tokens.length > 0 || activeCat !== 'all';
       document.body.classList.toggle('mm-home-searching', tokens.length > 0);
       if (clearBtn) { clearBtn.hidden = raw.length === 0; }
       if (emptyEl) { emptyEl.hidden = shown !== 0; }
       if (countEl) {
-        countEl.textContent = tokens.length ? ('Showing ' + shown + ' of ' + total) : (total + ' games');
+        countEl.textContent = filtering ? ('Showing ' + shown + ' of ' + total) : (total + ' games');
       }
-      if (listTitle) { listTitle.textContent = tokens.length ? 'Search results' : 'All puzzles'; }
+      if (listTitle) {
+        if (tokens.length) {
+          listTitle.textContent = 'Search results';
+        } else {
+          var chip = activeChip();
+          var label = chip ? chip.getAttribute('data-mm-label') : '';
+          listTitle.textContent = (!label || activeCat === 'all') ? 'All games' : (label + ' games');
+        }
+      }
+    }
+
+    if (chipBar) {
+      chipBar.addEventListener('click', function (ev) {
+        var t = ev.target;
+        var chip = t && t.closest ? t.closest('[data-mm-chip]') : null;
+        if (!chip) { return; }
+        ev.preventDefault();
+        activeCat = chip.getAttribute('data-mm-chip') || 'all';
+        chipEls.forEach(function (c) {
+          var on = c === chip;
+          c.classList.toggle('mm-chip-on', on);
+          if (on) { c.setAttribute('aria-current', 'true'); } else { c.removeAttribute('aria-current'); }
+        });
+        apply();
+      });
     }
 
     input.addEventListener('input', apply);
@@ -174,9 +210,12 @@
     var btn = document.querySelector('[data-mm-surprise]');
     if (!btn) { return; }
     btn.addEventListener('click', function () {
-      var links = Array.prototype.slice.call(document.querySelectorAll('[data-mm-card] a'));
-      if (!links.length) { return; }
-      var pick = links[Math.floor(Math.random() * links.length)];
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-mm-card]'));
+      var visible = cards.filter(function (c) { return !c.hidden && c.style.display !== 'none'; });
+      if (!visible.length) { visible = cards; }
+      if (!visible.length) { return; }
+      var pick = visible[Math.floor(Math.random() * visible.length)].querySelector('a');
+      if (!pick) { return; }
       var href = pick.getAttribute('href');
       if (href) { window.location.href = href; }
     });

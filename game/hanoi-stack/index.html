@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://play-mini-games.github.io/game/hanoi-stack/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#F3EDE2">
+<meta name="theme-color" content="#182342">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/site.css">
 <script>
@@ -57,30 +57,29 @@ gtag('consent', 'default', {
 <header class="mm-masthead">
   <div class="mm-masthead-in">
     <button type="button" class="mm-iconbtn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     </button>
     <a class="mm-wordmark" href="/" aria-label="MindMint home">
       <span class="mm-wordmark-mark" aria-hidden="true">M</span>
       <span class="mm-wordmark-name">MindMint</span>
     </a>
-    <span class="mm-masthead-tag">The puzzle desk</span>
-    <a class="mm-iconbtn" href="/#find" aria-label="Find a puzzle" title="Find a puzzle">
-      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <a class="mm-iconbtn" href="/#find" aria-label="Find a game" title="Find a game">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     </a>
     <a class="mm-iconbtn" href="/about/" aria-label="About MindMint" title="About">
-      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
     </a>
   </div>
   <nav id="mm-drawer" class="mm-drawer" aria-label="Site navigation" hidden>
-    <p class="mm-drawer-title">Puzzle packs</p>
-    <a class="mm-drawer-link" href="/#games"><span class="mm-drawer-num">00</span>All puzzles</a>
-    <a class="mm-drawer-link" href="/category/number-puzzles/"><span class="mm-drawer-num">01</span>Number Puzzles</a>
-<a class="mm-drawer-link" href="/category/grid-logic/"><span class="mm-drawer-num">02</span>Grid &amp; Visual Logic</a>
-<a class="mm-drawer-link" href="/category/memory-sequence/"><span class="mm-drawer-num">03</span>Memory &amp; Sequence</a>
+    <p class="mm-drawer-title">Categories</p>
+    <a class="mm-drawer-link" href="/#games"><span class="mm-drawer-label">All games</span><span class="mm-drawer-count">10</span></a>
+    <a class="mm-drawer-link" href="/category/number-puzzles/" data-mm-cat="number-puzzles"><span class="mm-drawer-label">Number Puzzles</span><span class="mm-drawer-count">4</span></a>
+<a class="mm-drawer-link" href="/category/grid-logic/" data-mm-cat="grid-logic"><span class="mm-drawer-label">Grid &amp; Visual Logic</span><span class="mm-drawer-count">4</span></a>
+<a class="mm-drawer-link" href="/category/memory-sequence/" data-mm-cat="memory-sequence"><span class="mm-drawer-label">Memory &amp; Sequence</span><span class="mm-drawer-count">2</span></a>
 
-    <p class="mm-drawer-title">The desk</p>
-    <a class="mm-drawer-link" href="/about/"><span class="mm-drawer-num">A1</span>About</a>
-    <a class="mm-drawer-link" href="/contact/"><span class="mm-drawer-num">A2</span>Contact</a>
+    <p class="mm-drawer-title">Site</p>
+    <a class="mm-drawer-link" href="/about/"><span class="mm-drawer-label">About</span></a>
+    <a class="mm-drawer-link" href="/contact/"><span class="mm-drawer-label">Contact</span></a>
   </nav>
 </header>
 
@@ -159,49 +158,61 @@ gtag('consent', 'default', {
 </aside>
 
 <section class="mm-more" aria-label="Related puzzles">
-  <h2 class="mm-sec-title">More Number Puzzles puzzles</h2>
-  <ul class="mm-shelf-list">
-    <li class="mm-card" data-mm-card data-search="Slide &amp; Double Number Puzzles Numbers Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer. Easy to learn">
+  <h2 class="mm-sec-title">More Number Puzzles games</h2>
+  <ul class="mm-grid">
+    <li class="mm-card" data-mm-card data-mm-cat="number-puzzles" data-search="Slide &amp; Double Number Puzzles Numbers Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer. Easy to learn">
   <a class="mm-card-link" href="/game/slide-and-double/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/slide-and-double.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
     <span class="mm-card-body">
       <span class="mm-card-name">Slide &amp; Double</span>
-      <span class="mm-card-meta">Number Puzzles · Easy to learn</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Numbers</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
     </span>
   </a>
 </li>
-<li class="mm-card" data-mm-card data-search="Mini Sudoku 6×6 Number Puzzles Numbers A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution. Medium">
+<li class="mm-card" data-mm-card data-mm-cat="number-puzzles" data-search="Mini Sudoku 6×6 Number Puzzles Numbers A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution. Medium">
   <a class="mm-card-link" href="/game/mini-sudoku/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/mini-sudoku.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
     <span class="mm-card-body">
       <span class="mm-card-name">Mini Sudoku 6×6</span>
-      <span class="mm-card-meta">Number Puzzles · Medium</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Numbers</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
     </span>
   </a>
 </li>
-<li class="mm-card" data-mm-card data-search="Code Breaker Number Puzzles Numbers Crack a four-colour secret code in eight guesses using logical feedback dots. Medium">
+<li class="mm-card" data-mm-card data-mm-cat="number-puzzles" data-search="Code Breaker Number Puzzles Numbers Crack a four-colour secret code in eight guesses using logical feedback dots. Medium">
   <a class="mm-card-link" href="/game/code-breaker/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/code-breaker.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
     <span class="mm-card-body">
       <span class="mm-card-name">Code Breaker</span>
-      <span class="mm-card-meta">Number Puzzles · Medium</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Numbers</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
     </span>
   </a>
 </li>
-<li class="mm-card" data-mm-card data-search="Light Flip Grid Grid &amp; Visual Logic Grid Logic Flip lights and their neighbours until the whole 5×5 grid goes dark. Medium">
+<li class="mm-card" data-mm-card data-mm-cat="grid-logic" data-search="Light Flip Grid Grid &amp; Visual Logic Logic Flip lights and their neighbours until the whole 5×5 grid goes dark. Medium">
   <a class="mm-card-link" href="/game/light-flip-grid/">
     <span class="mm-card-media">
       <img class="mm-card-img" src="/img/covers/light-flip-grid.webp" width="640" height="480" alt="" loading="eager" decoding="async">
     </span>
     <span class="mm-card-body">
       <span class="mm-card-name">Light Flip Grid</span>
-      <span class="mm-card-meta">Grid &amp; Visual Logic · Medium</span>
+      <span class="mm-card-foot">
+        <span class="mm-card-tag">Logic</span>
+        <span class="mm-play">Play<span class="mm-play-ico" aria-hidden="true">▶</span></span>
+      </span>
     </span>
   </a>
 </li>
@@ -220,10 +231,10 @@ gtag('consent', 'default', {
       <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
     </div>
     <nav class="mm-colophon-nav" aria-label="Explore">
-      <p class="mm-colophon-title">Sections</p>
+      <p class="mm-colophon-title">Play</p>
       <ul>
         <li><a href="/">Home</a></li>
-        <li><a href="/#games">All Puzzles</a></li>
+        <li><a href="/#games">All games</a></li>
         <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
 <li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
 <li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
@@ -231,7 +242,7 @@ gtag('consent', 'default', {
       </ul>
     </nav>
     <nav class="mm-colophon-nav" aria-label="Legal and info">
-      <p class="mm-colophon-title">Masthead &amp; legal</p>
+      <p class="mm-colophon-title">Site &amp; legal</p>
       <ul>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
@@ -243,7 +254,7 @@ gtag('consent', 'default', {
     </nav>
   </div>
   <div class="mm-colophon-base">
-    <p>© 2026 MindMint · Original puzzles and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
+    <p>© 2026 MindMint · Original games and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
   </div>
 </footer>
 
