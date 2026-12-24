@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://play-mini-games.github.io/game/mini-sudoku/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2b2a6b">
+<meta name="theme-color" content="#FAF7F2">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/site.css">
 <script>
@@ -32,56 +32,74 @@ gtag('consent', 'default', {
 <meta property="og:image" content="https://play-mini-games.github.io/img/covers/mini-sudoku.svg">
 </head>
 <body class="page-game">
-<a class="skip-link" href="#main">Skip to main content</a>
-<div class="consent-banner" id="consent-banner" role="region" aria-label="Cookie choices" hidden>
-  <div class="wrap consent-inner">
-    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free games running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
-    <div class="consent-actions">
-      <button type="button" class="btn btn-ghost" data-consent-choice="essential">Essential only</button>
-      <button type="button" class="btn btn-primary" data-consent-choice="all">Accept all</button>
+<a class="mm-skip" href="#main">Skip to main content</a>
+<div class="mm-consent" id="mm-consent" role="region" aria-label="Cookie choices" hidden>
+  <div class="mm-consent-in">
+    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free puzzles running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
+    <div class="mm-consent-btns">
+      <button type="button" class="mm-btn mm-btn-line" data-consent-choice="essential">Essential only</button>
+      <button type="button" class="mm-btn mm-btn-ink" data-consent-choice="all">Accept all</button>
     </div>
   </div>
 </div>
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand-link" href="/" aria-label="MindMint home">
-      <img class="brand-logo" src="/img/logo.svg" alt="" width="44" height="44">
-      <span class="brand-text">
-        <span class="brand-name">MindMint</span>
-        <span class="brand-tag">Snackable brain puzzles, zero downloads</span>
-      </span>
+<header class="mm-masthead">
+  <div class="mm-masthead-in">
+    <button type="button" class="mm-menu-btn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
+    </button>
+    <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-name">MindMint</span>
+      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <a href="/#games">All Games</a>
-      <a href="/category/number-puzzles/">Number Puzzles</a><a href="/category/grid-logic/">Grid &amp; Visual Logic</a><a href="/category/memory-sequence/">Memory &amp; Sequence</a>
-      <a href="/about/">About</a>
-      <a href="/contact/">Contact</a>
+    <nav class="mm-topnav" aria-label="Main navigation">
+      <a class="mm-toplink" href="/#games">All Puzzles</a>
+      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+      <a class="mm-toplink" href="/about/">About</a>
+      <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
+    <span class="mm-masthead-rule" aria-hidden="true"></span>
   </div>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
+    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+    <a class="mm-drawer-link" href="/about/">About</a>
+    <a class="mm-drawer-link" href="/contact/">Contact</a>
+  </nav>
 </header>
 
-<main id="main" class="wrap">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/category/number-puzzles/">Number Puzzles</a></li><li aria-current="page">Mini Sudoku 6×6</li></ol></nav>
-<header class="game-head">
-  <p class="eyebrow">Number Puzzles · Medium · Updated 24 December 2026</p>
-  <h1>Mini Sudoku 6×6 — Play Free Online</h1>
-  <p class="lede">A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution.</p>
+<main id="main" class="mm-main">
+<nav class="mm-crumbs" aria-label="Breadcrumb"><a class="mm-crumb" href="/">Home</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<a class="mm-crumb" href="/category/number-puzzles/">Number Puzzles</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<span class="mm-crumb mm-crumb-now" aria-current="page">Mini Sudoku 6×6</span>
+</nav>
+
+<header class="mm-gamehead">
+  <p class="mm-kicker">Number Puzzles · Medium</p>
+  <h1 class="mm-gamehead-title">Mini Sudoku 6×6</h1>
+  <p class="mm-gamehead-deck">A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution.</p>
+  <p class="mm-gamehead-date">Updated 24 December 2026</p>
 </header>
 
-<section class="game-stage" aria-label="Play Mini Sudoku 6×6">
-  <div class="stage-toolbar">
-    <span class="stage-badge">Free · No download</span>
-    <button type="button" class="btn btn-small" data-game-reload>Reload game</button>
-    <a class="btn btn-small" href="/games/mini-sudoku/index.html" target="_blank" rel="noopener">Open full screen</a>
+<section class="game-stage mm-stage" aria-label="Play Mini Sudoku 6×6">
+  <div class="mm-stage-bar">
+    <span class="mm-stage-tag">Free to play · No download</span>
+    <button type="button" class="mm-btn mm-btn-line mm-btn-sm" data-game-reload>Restart</button>
+    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/mini-sudoku/index.html" target="_blank" rel="noopener">Full screen ↗</a>
   </div>
   <div class="game-frame">
     <iframe src="/games/mini-sudoku/index.html" title="Play Mini Sudoku 6×6 online" loading="eager" allowfullscreen></iframe>
   </div>
-  <p class="stage-note">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
+  <p class="mm-stage-hint">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
 </section>
 
-<article id="game-article" class="article">
+<article id="game-article" class="mm-article">
 <section>
 <h2>What Is Mini Sudoku 6×6?</h2>
 <p>Mini Sudoku 6×6 is a smaller, friendlier version of classic Sudoku. Instead of a 9×9 grid with 3×3 boxes, it uses a 6×6 board divided into six 2×3 boxes, and the digits 1 to 6 must appear exactly once in every row, every column and every box. That is the whole rule — yet a well-made 6×6 puzzle can still surprise you with a deduction you missed.</p>
@@ -108,16 +126,21 @@ gtag('consent', 'default', {
 </section>
 <section>
 <h2>Frequently Asked Questions</h2>
-<div class="faq-list"><div class="faq-item"><h3>How is Mini Sudoku 6×6 different from normal Sudoku?</h3><p>It uses the digits 1 to 6 in a 6×6 grid with six 2×3 boxes instead of 9×9 with 3×3 boxes. The rules are otherwise the same: no repeat in any row, column or box.</p></div><div class="faq-item"><h3>Does every puzzle have only one solution?</h3><p>Yes. Before you see a board, our solver checks that exactly one arrangement of the digits fits all the clues, so logical deduction is always enough.</p></div><div class="faq-item"><h3>Why are some cells red?</h3><p>A red cell means the same number appears twice in its row, column or 2×3 box. Change or erase one of the conflicting numbers and the highlight disappears.</p></div><div class="faq-item"><h3>Can I undo a number?</h3><p>Select the cell and press the Erase button on the number pad, or press Backspace on your keyboard. Given clues cannot be erased.</p></div></div>
+<div class="mm-qa"><div class="faq-item"><h3>How is Mini Sudoku 6×6 different from normal Sudoku?</h3><p>It uses the digits 1 to 6 in a 6×6 grid with six 2×3 boxes instead of 9×9 with 3×3 boxes. The rules are otherwise the same: no repeat in any row, column or box.</p></div><div class="faq-item"><h3>Does every puzzle have only one solution?</h3><p>Yes. Before you see a board, our solver checks that exactly one arrangement of the digits fits all the clues, so logical deduction is always enough.</p></div><div class="faq-item"><h3>Why are some cells red?</h3><p>A red cell means the same number appears twice in its row, column or 2×3 box. Change or erase one of the conflicting numbers and the highlight disappears.</p></div><div class="faq-item"><h3>Can I undo a number?</h3><p>Select the cell and press the Erase button on the number pad, or press Backspace on your keyboard. Given clues cannot be erased.</p></div></div>
+
 </section>
 <section>
 <h2>License &amp; Attribution</h2>
-<p class="attribution">Mini Sudoku 6×6 is an original MindMint game. Its board generator, uniqueness-checking solver and interface were written in-house in plain JavaScript. No third-party puzzle data or assets are included; the game and its code are published as an own work by MindMint.</p>
-<p class="attribution-meta"><strong>License:</strong> Own · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 game written in-house for MindMint (no external libraries, images or audio files). · <strong>Released:</strong> 2026</p>
-<p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+<aside class="mm-credit">
+  <p class="attribution">Mini Sudoku 6×6 is an original MindMint game. Its board generator, uniqueness-checking solver and interface were written in-house in plain JavaScript. No third-party puzzle data or assets are included; the game and its code are published as an own work by MindMint.</p>
+  <p class="attribution-meta"><strong>License:</strong> Own · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 game written in-house for MindMint (no external libraries, images or audio files). · <strong>Released:</strong> 2026</p>
+  <p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+</aside>
+
 </section>
 
 <p class="byline">Written and tested by the MindMint editorial team. Last reviewed 24 December 2026.</p>
+
 </article>
 
 <div class="ad-gap" aria-hidden="true"></div>
@@ -126,45 +149,96 @@ gtag('consent', 'default', {
   <p class="ad-note">Ad space is reserved here. No advertising scripts are loaded while this site is under review.</p>
 </aside>
 
-<section class="related" aria-label="Related games">
-  <h2>More Number Puzzles games</h2>
-  <div class="game-grid game-grid-small">
-    <article class="game-card"><a class="game-card-link" href="/game/slide-and-double/"><img class="game-card-cover" src="/img/covers/slide-and-double.svg" width="640" height="400" loading="lazy" alt="Slide &amp; Double cover"><div class="game-card-body"><h3 class="game-card-title">Slide &amp; Double</h3><p class="game-card-blurb">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</p><p class="game-card-meta"><span>Number Puzzles</span><span>Easy to learn</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/hanoi-stack/"><img class="game-card-cover" src="/img/covers/hanoi-stack.svg" width="640" height="400" loading="lazy" alt="Hanoi Stack cover"><div class="game-card-body"><h3 class="game-card-title">Hanoi Stack</h3><p class="game-card-blurb">Move a tower of discs between three pegs without ever breaking the size rule.</p><p class="game-card-meta"><span>Number Puzzles</span><span>Medium</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/code-breaker/"><img class="game-card-cover" src="/img/covers/code-breaker.svg" width="640" height="400" loading="lazy" alt="Code Breaker cover"><div class="game-card-body"><h3 class="game-card-title">Code Breaker</h3><p class="game-card-blurb">Crack a four-colour secret code in eight guesses using logical feedback dots.</p><p class="game-card-meta"><span>Number Puzzles</span><span>Medium</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/light-flip-grid/"><img class="game-card-cover" src="/img/covers/light-flip-grid.svg" width="640" height="400" loading="lazy" alt="Light Flip Grid cover"><div class="game-card-body"><h3 class="game-card-title">Light Flip Grid</h3><p class="game-card-blurb">Flip lights and their neighbours until the whole 5×5 grid goes dark.</p><p class="game-card-meta"><span>Grid &amp; Visual Logic</span><span>Medium</span></p><span class="game-card-cta">Play free →</span></div></a></article>
-  </div>
+<section class="mm-more" aria-label="Related puzzles">
+  <h2 class="mm-dept-title">More Number Puzzles puzzles</h2>
+  <ol class="mm-index">
+    <li class="mm-row">
+  <a class="mm-row-link" href="/game/slide-and-double/">
+    <span class="mm-row-no">01</span>
+    <img class="mm-row-img" src="/img/covers/slide-and-double.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Number Puzzles</span>
+      <span class="mm-row-title">Slide &amp; Double</span>
+      <span class="mm-row-sum">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</span>
+    </span>
+    <span class="mm-row-tag">Easy to learn</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/hanoi-stack/">
+    <span class="mm-row-no">02</span>
+    <img class="mm-row-img" src="/img/covers/hanoi-stack.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Number Puzzles</span>
+      <span class="mm-row-title">Hanoi Stack</span>
+      <span class="mm-row-sum">Move a tower of discs between three pegs without ever breaking the size rule.</span>
+    </span>
+    <span class="mm-row-tag">Medium</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/code-breaker/">
+    <span class="mm-row-no">03</span>
+    <img class="mm-row-img" src="/img/covers/code-breaker.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Number Puzzles</span>
+      <span class="mm-row-title">Code Breaker</span>
+      <span class="mm-row-sum">Crack a four-colour secret code in eight guesses using logical feedback dots.</span>
+    </span>
+    <span class="mm-row-tag">Medium</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/light-flip-grid/">
+    <span class="mm-row-no">04</span>
+    <img class="mm-row-img" src="/img/covers/light-flip-grid.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Grid &amp; Visual Logic</span>
+      <span class="mm-row-title">Light Flip Grid</span>
+      <span class="mm-row-sum">Flip lights and their neighbours until the whole 5×5 grid goes dark.</span>
+    </span>
+    <span class="mm-row-tag">Medium</span>
+  </a>
+</li>
+
+  </ol>
 </section>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mini Sudoku 6×6", "description": "Solve a fresh 6x6 Sudoku with 2x3 boxes. Every puzzle has a unique solution, conflict hints included. Free, no download needed.", "url": "https://play-mini-games.github.io/game/mini-sudoku/", "image": "https://play-mini-games.github.io/img/covers/mini-sudoku.svg", "genre": "Number Puzzles", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is Mini Sudoku 6×6 different from normal Sudoku?", "acceptedAnswer": {"@type": "Answer", "text": "It uses the digits 1 to 6 in a 6×6 grid with six 2×3 boxes instead of 9×9 with 3×3 boxes. The rules are otherwise the same: no repeat in any row, column or box."}}, {"@type": "Question", "name": "Does every puzzle have only one solution?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Before you see a board, our solver checks that exactly one arrangement of the digits fits all the clues, so logical deduction is always enough."}}, {"@type": "Question", "name": "Why are some cells red?", "acceptedAnswer": {"@type": "Answer", "text": "A red cell means the same number appears twice in its row, column or 2×3 box. Change or erase one of the conflicting numbers and the highlight disappears."}}, {"@type": "Question", "name": "Can I undo a number?", "acceptedAnswer": {"@type": "Answer", "text": "Select the cell and press the Erase button on the number pad, or press Backspace on your keyboard. Given clues cannot be erased."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Number Puzzles", "item": "https://play-mini-games.github.io/category/number-puzzles/"}, {"@type": "ListItem", "position": 3, "name": "Mini Sudoku 6×6", "item": "https://play-mini-games.github.io/game/mini-sudoku/"}]}</script>
 
 </main>
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-about">
-      <p class="footer-brand">MindMint</p>
+<footer class="mm-colophon">
+  <div class="mm-colophon-in">
+    <div class="mm-colophon-about">
+      <p class="mm-colophon-brand">MindMint</p>
       <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
     </div>
-    <nav aria-label="Footer explore">
-      <p class="footer-title">Explore</p>
+    <nav class="mm-colophon-nav" aria-label="Explore">
+      <p class="mm-colophon-title">Sections</p>
       <ul>
         <li><a href="/">Home</a></li>
-        <li><a href="/#games">All Games</a></li>
-        <li><a href="/category/number-puzzles/">Number Puzzles</a></li><li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li><li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+        <li><a href="/#games">All Puzzles</a></li>
+        <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
+<li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
+<li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+
       </ul>
     </nav>
-    <nav aria-label="Footer legal">
-      <p class="footer-title">Legal &amp; info</p>
+    <nav class="mm-colophon-nav" aria-label="Legal and info">
+      <p class="mm-colophon-title">Masthead &amp; legal</p>
       <ul>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/privacy/">Privacy Policy</a></li>
         <li><a href="/terms/">Terms of Use</a></li>
         <li><a href="/dmca/">DMCA &amp; Copyright</a></li>
-        <li><button type="button" class="link-btn" data-consent-open>Cookie settings</button></li>
+        <li><button type="button" class="mm-linkbtn" data-consent-open>Cookie settings</button></li>
       </ul>
     </nav>
   </div>
-  <div class="wrap footer-bottom">
-    <p>© 2026 MindMint. All original games and written guides on this site are our own work. <a href="/ads.txt">ads.txt</a></p>
+  <div class="mm-colophon-base">
+    <p>© 2026 MindMint · Original puzzles and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
   </div>
 </footer>
 

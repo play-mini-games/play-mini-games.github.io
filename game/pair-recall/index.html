@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://play-mini-games.github.io/game/pair-recall/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2b2a6b">
+<meta name="theme-color" content="#FAF7F2">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/site.css">
 <script>
@@ -32,56 +32,74 @@ gtag('consent', 'default', {
 <meta property="og:image" content="https://play-mini-games.github.io/img/covers/pair-recall.svg">
 </head>
 <body class="page-game">
-<a class="skip-link" href="#main">Skip to main content</a>
-<div class="consent-banner" id="consent-banner" role="region" aria-label="Cookie choices" hidden>
-  <div class="wrap consent-inner">
-    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free games running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
-    <div class="consent-actions">
-      <button type="button" class="btn btn-ghost" data-consent-choice="essential">Essential only</button>
-      <button type="button" class="btn btn-primary" data-consent-choice="all">Accept all</button>
+<a class="mm-skip" href="#main">Skip to main content</a>
+<div class="mm-consent" id="mm-consent" role="region" aria-label="Cookie choices" hidden>
+  <div class="mm-consent-in">
+    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free puzzles running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
+    <div class="mm-consent-btns">
+      <button type="button" class="mm-btn mm-btn-line" data-consent-choice="essential">Essential only</button>
+      <button type="button" class="mm-btn mm-btn-ink" data-consent-choice="all">Accept all</button>
     </div>
   </div>
 </div>
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand-link" href="/" aria-label="MindMint home">
-      <img class="brand-logo" src="/img/logo.svg" alt="" width="44" height="44">
-      <span class="brand-text">
-        <span class="brand-name">MindMint</span>
-        <span class="brand-tag">Snackable brain puzzles, zero downloads</span>
-      </span>
+<header class="mm-masthead">
+  <div class="mm-masthead-in">
+    <button type="button" class="mm-menu-btn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
+    </button>
+    <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-name">MindMint</span>
+      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <a href="/#games">All Games</a>
-      <a href="/category/number-puzzles/">Number Puzzles</a><a href="/category/grid-logic/">Grid &amp; Visual Logic</a><a href="/category/memory-sequence/">Memory &amp; Sequence</a>
-      <a href="/about/">About</a>
-      <a href="/contact/">Contact</a>
+    <nav class="mm-topnav" aria-label="Main navigation">
+      <a class="mm-toplink" href="/#games">All Puzzles</a>
+      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+      <a class="mm-toplink" href="/about/">About</a>
+      <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
+    <span class="mm-masthead-rule" aria-hidden="true"></span>
   </div>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
+    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+    <a class="mm-drawer-link" href="/about/">About</a>
+    <a class="mm-drawer-link" href="/contact/">Contact</a>
+  </nav>
 </header>
 
-<main id="main" class="wrap">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li><li aria-current="page">Pair Recall</li></ol></nav>
-<header class="game-head">
-  <p class="eyebrow">Memory &amp; Sequence · Easy · Updated 24 December 2026</p>
-  <h1>Pair Recall — Play Free Online</h1>
-  <p class="lede">Find all eight symbol pairs on a 4×4 board and beat your fewest-moves record.</p>
+<main id="main" class="mm-main">
+<nav class="mm-crumbs" aria-label="Breadcrumb"><a class="mm-crumb" href="/">Home</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<a class="mm-crumb" href="/category/memory-sequence/">Memory &amp; Sequence</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<span class="mm-crumb mm-crumb-now" aria-current="page">Pair Recall</span>
+</nav>
+
+<header class="mm-gamehead">
+  <p class="mm-kicker">Memory &amp; Sequence · Easy</p>
+  <h1 class="mm-gamehead-title">Pair Recall</h1>
+  <p class="mm-gamehead-deck">Find all eight symbol pairs on a 4×4 board and beat your fewest-moves record.</p>
+  <p class="mm-gamehead-date">Updated 24 December 2026</p>
 </header>
 
-<section class="game-stage" aria-label="Play Pair Recall">
-  <div class="stage-toolbar">
-    <span class="stage-badge">Free · No download</span>
-    <button type="button" class="btn btn-small" data-game-reload>Reload game</button>
-    <a class="btn btn-small" href="/games/pair-recall/index.html" target="_blank" rel="noopener">Open full screen</a>
+<section class="game-stage mm-stage" aria-label="Play Pair Recall">
+  <div class="mm-stage-bar">
+    <span class="mm-stage-tag">Free to play · No download</span>
+    <button type="button" class="mm-btn mm-btn-line mm-btn-sm" data-game-reload>Restart</button>
+    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/pair-recall/index.html" target="_blank" rel="noopener">Full screen ↗</a>
   </div>
   <div class="game-frame">
     <iframe src="/games/pair-recall/index.html" title="Play Pair Recall online" loading="eager" allowfullscreen></iframe>
   </div>
-  <p class="stage-note">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
+  <p class="mm-stage-hint">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
 </section>
 
-<article id="game-article" class="article">
+<article id="game-article" class="mm-article">
 <section>
 <h2>What Is Pair Recall?</h2>
 <p>Pair Recall is a 4×4 memory matching game with eight pairs of symbols hidden behind sixteen face-down cards. On each turn you flip two cards. If they show the same symbol, the pair stays face up and counts towards your total; if they differ, both cards turn back down and you have to remember where they were. The round ends when all eight pairs have been found, and the game reports how many moves you needed. Fewer moves mean a sharper memory.</p>
@@ -108,16 +126,21 @@ gtag('consent', 'default', {
 </section>
 <section>
 <h2>Frequently Asked Questions</h2>
-<div class="faq-list"><div class="faq-item"><h3>How many cards are in Pair Recall?</h3><p>Sixteen cards form a 4×4 board with eight matching pairs. Each pair uses a different coloured symbol so the matches are easy to recognise.</p></div><div class="faq-item"><h3>What counts as a move?</h3><p>Every time you turn over a second card, whether the pair matches or not, counts as one move. The best score is the lowest number of moves needed to clear the board.</p></div><div class="faq-item"><h3>Can I play with a keyboard?</h3><p>Yes. Press Tab to move focus onto a card and Enter or Space to flip it. The cards are ordinary buttons with labels for screen readers.</p></div><div class="faq-item"><h3>Is my best score saved?</h3><p>Yes, the lowest move count is stored in your browser&#x27;s local storage on your own device. Clearing browser data resets it.</p></div></div>
+<div class="mm-qa"><div class="faq-item"><h3>How many cards are in Pair Recall?</h3><p>Sixteen cards form a 4×4 board with eight matching pairs. Each pair uses a different coloured symbol so the matches are easy to recognise.</p></div><div class="faq-item"><h3>What counts as a move?</h3><p>Every time you turn over a second card, whether the pair matches or not, counts as one move. The best score is the lowest number of moves needed to clear the board.</p></div><div class="faq-item"><h3>Can I play with a keyboard?</h3><p>Yes. Press Tab to move focus onto a card and Enter or Space to flip it. The cards are ordinary buttons with labels for screen readers.</p></div><div class="faq-item"><h3>Is my best score saved?</h3><p>Yes, the lowest move count is stored in your browser&#x27;s local storage on your own device. Clearing browser data resets it.</p></div></div>
+
 </section>
 <section>
 <h2>License &amp; Attribution</h2>
-<p class="attribution">Pair Recall is an original MindMint memory game. The card deck, matching rules, accessibility labels and styling were created in-house, and the icons are plain text glyphs rendered by your browser rather than an art pack. The game is an own work published by MindMint.</p>
-<p class="attribution-meta"><strong>License:</strong> Own · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 game written in-house for MindMint (no external libraries, images or audio files). · <strong>Released:</strong> 2026</p>
-<p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+<aside class="mm-credit">
+  <p class="attribution">Pair Recall is an original MindMint memory game. The card deck, matching rules, accessibility labels and styling were created in-house, and the icons are plain text glyphs rendered by your browser rather than an art pack. The game is an own work published by MindMint.</p>
+  <p class="attribution-meta"><strong>License:</strong> Own · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 game written in-house for MindMint (no external libraries, images or audio files). · <strong>Released:</strong> 2026</p>
+  <p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+</aside>
+
 </section>
 
 <p class="byline">Written and tested by the MindMint editorial team. Last reviewed 24 December 2026.</p>
+
 </article>
 
 <div class="ad-gap" aria-hidden="true"></div>
@@ -126,45 +149,96 @@ gtag('consent', 'default', {
   <p class="ad-note">Ad space is reserved here. No advertising scripts are loaded while this site is under review.</p>
 </aside>
 
-<section class="related" aria-label="Related games">
-  <h2>More Memory &amp; Sequence games</h2>
-  <div class="game-grid game-grid-small">
-    <article class="game-card"><a class="game-card-link" href="/game/echo-sequence/"><img class="game-card-cover" src="/img/covers/echo-sequence.svg" width="640" height="400" loading="lazy" alt="Echo Sequence cover"><div class="game-card-body"><h3 class="game-card-title">Echo Sequence</h3><p class="game-card-blurb">Watch the four pads flash, then repeat the growing pattern from memory.</p><p class="game-card-meta"><span>Memory &amp; Sequence</span><span>Easy to learn</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/slide-and-double/"><img class="game-card-cover" src="/img/covers/slide-and-double.svg" width="640" height="400" loading="lazy" alt="Slide &amp; Double cover"><div class="game-card-body"><h3 class="game-card-title">Slide &amp; Double</h3><p class="game-card-blurb">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</p><p class="game-card-meta"><span>Number Puzzles</span><span>Easy to learn</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/light-flip-grid/"><img class="game-card-cover" src="/img/covers/light-flip-grid.svg" width="640" height="400" loading="lazy" alt="Light Flip Grid cover"><div class="game-card-body"><h3 class="game-card-title">Light Flip Grid</h3><p class="game-card-blurb">Flip lights and their neighbours until the whole 5×5 grid goes dark.</p><p class="game-card-meta"><span>Grid &amp; Visual Logic</span><span>Medium</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/mini-sudoku/"><img class="game-card-cover" src="/img/covers/mini-sudoku.svg" width="640" height="400" loading="lazy" alt="Mini Sudoku 6×6 cover"><div class="game-card-body"><h3 class="game-card-title">Mini Sudoku 6×6</h3><p class="game-card-blurb">A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution.</p><p class="game-card-meta"><span>Number Puzzles</span><span>Medium</span></p><span class="game-card-cta">Play free →</span></div></a></article>
-  </div>
+<section class="mm-more" aria-label="Related puzzles">
+  <h2 class="mm-dept-title">More Memory &amp; Sequence puzzles</h2>
+  <ol class="mm-index">
+    <li class="mm-row">
+  <a class="mm-row-link" href="/game/echo-sequence/">
+    <span class="mm-row-no">01</span>
+    <img class="mm-row-img" src="/img/covers/echo-sequence.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Memory &amp; Sequence</span>
+      <span class="mm-row-title">Echo Sequence</span>
+      <span class="mm-row-sum">Watch the four pads flash, then repeat the growing pattern from memory.</span>
+    </span>
+    <span class="mm-row-tag">Easy to learn</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/slide-and-double/">
+    <span class="mm-row-no">02</span>
+    <img class="mm-row-img" src="/img/covers/slide-and-double.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Number Puzzles</span>
+      <span class="mm-row-title">Slide &amp; Double</span>
+      <span class="mm-row-sum">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</span>
+    </span>
+    <span class="mm-row-tag">Easy to learn</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/light-flip-grid/">
+    <span class="mm-row-no">03</span>
+    <img class="mm-row-img" src="/img/covers/light-flip-grid.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Grid &amp; Visual Logic</span>
+      <span class="mm-row-title">Light Flip Grid</span>
+      <span class="mm-row-sum">Flip lights and their neighbours until the whole 5×5 grid goes dark.</span>
+    </span>
+    <span class="mm-row-tag">Medium</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/mini-sudoku/">
+    <span class="mm-row-no">04</span>
+    <img class="mm-row-img" src="/img/covers/mini-sudoku.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Number Puzzles</span>
+      <span class="mm-row-title">Mini Sudoku 6×6</span>
+      <span class="mm-row-sum">A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution.</span>
+    </span>
+    <span class="mm-row-tag">Medium</span>
+  </a>
+</li>
+
+  </ol>
 </section>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pair Recall", "description": "Match all eight symbol pairs on a 4x4 memory board and beat your best move count. A free brain game for phone and desktop.", "url": "https://play-mini-games.github.io/game/pair-recall/", "image": "https://play-mini-games.github.io/img/covers/pair-recall.svg", "genre": "Memory & Sequence", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many cards are in Pair Recall?", "acceptedAnswer": {"@type": "Answer", "text": "Sixteen cards form a 4×4 board with eight matching pairs. Each pair uses a different coloured symbol so the matches are easy to recognise."}}, {"@type": "Question", "name": "What counts as a move?", "acceptedAnswer": {"@type": "Answer", "text": "Every time you turn over a second card, whether the pair matches or not, counts as one move. The best score is the lowest number of moves needed to clear the board."}}, {"@type": "Question", "name": "Can I play with a keyboard?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Press Tab to move focus onto a card and Enter or Space to flip it. The cards are ordinary buttons with labels for screen readers."}}, {"@type": "Question", "name": "Is my best score saved?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the lowest move count is stored in your browser's local storage on your own device. Clearing browser data resets it."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Memory & Sequence", "item": "https://play-mini-games.github.io/category/memory-sequence/"}, {"@type": "ListItem", "position": 3, "name": "Pair Recall", "item": "https://play-mini-games.github.io/game/pair-recall/"}]}</script>
 
 </main>
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-about">
-      <p class="footer-brand">MindMint</p>
+<footer class="mm-colophon">
+  <div class="mm-colophon-in">
+    <div class="mm-colophon-about">
+      <p class="mm-colophon-brand">MindMint</p>
       <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
     </div>
-    <nav aria-label="Footer explore">
-      <p class="footer-title">Explore</p>
+    <nav class="mm-colophon-nav" aria-label="Explore">
+      <p class="mm-colophon-title">Sections</p>
       <ul>
         <li><a href="/">Home</a></li>
-        <li><a href="/#games">All Games</a></li>
-        <li><a href="/category/number-puzzles/">Number Puzzles</a></li><li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li><li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+        <li><a href="/#games">All Puzzles</a></li>
+        <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
+<li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
+<li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+
       </ul>
     </nav>
-    <nav aria-label="Footer legal">
-      <p class="footer-title">Legal &amp; info</p>
+    <nav class="mm-colophon-nav" aria-label="Legal and info">
+      <p class="mm-colophon-title">Masthead &amp; legal</p>
       <ul>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/privacy/">Privacy Policy</a></li>
         <li><a href="/terms/">Terms of Use</a></li>
         <li><a href="/dmca/">DMCA &amp; Copyright</a></li>
-        <li><button type="button" class="link-btn" data-consent-open>Cookie settings</button></li>
+        <li><button type="button" class="mm-linkbtn" data-consent-open>Cookie settings</button></li>
       </ul>
     </nav>
   </div>
-  <div class="wrap footer-bottom">
-    <p>© 2026 MindMint. All original games and written guides on this site are our own work. <a href="/ads.txt">ads.txt</a></p>
+  <div class="mm-colophon-base">
+    <p>© 2026 MindMint · Original puzzles and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
   </div>
 </footer>
 

@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://play-mini-games.github.io/about/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2b2a6b">
+<meta name="theme-color" content="#FAF7F2">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/site.css">
 <script>
@@ -32,42 +32,58 @@ gtag('consent', 'default', {
 
 </head>
 <body class="page-about">
-<a class="skip-link" href="#main">Skip to main content</a>
-<div class="consent-banner" id="consent-banner" role="region" aria-label="Cookie choices" hidden>
-  <div class="wrap consent-inner">
-    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free games running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
-    <div class="consent-actions">
-      <button type="button" class="btn btn-ghost" data-consent-choice="essential">Essential only</button>
-      <button type="button" class="btn btn-primary" data-consent-choice="all">Accept all</button>
+<a class="mm-skip" href="#main">Skip to main content</a>
+<div class="mm-consent" id="mm-consent" role="region" aria-label="Cookie choices" hidden>
+  <div class="mm-consent-in">
+    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free puzzles running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
+    <div class="mm-consent-btns">
+      <button type="button" class="mm-btn mm-btn-line" data-consent-choice="essential">Essential only</button>
+      <button type="button" class="mm-btn mm-btn-ink" data-consent-choice="all">Accept all</button>
     </div>
   </div>
 </div>
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand-link" href="/" aria-label="MindMint home">
-      <img class="brand-logo" src="/img/logo.svg" alt="" width="44" height="44">
-      <span class="brand-text">
-        <span class="brand-name">MindMint</span>
-        <span class="brand-tag">Snackable brain puzzles, zero downloads</span>
-      </span>
+<header class="mm-masthead">
+  <div class="mm-masthead-in">
+    <button type="button" class="mm-menu-btn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
+    </button>
+    <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-name">MindMint</span>
+      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <a href="/#games">All Games</a>
-      <a href="/category/number-puzzles/">Number Puzzles</a><a href="/category/grid-logic/">Grid &amp; Visual Logic</a><a href="/category/memory-sequence/">Memory &amp; Sequence</a>
-      <a href="/about/">About</a>
-      <a href="/contact/">Contact</a>
+    <nav class="mm-topnav" aria-label="Main navigation">
+      <a class="mm-toplink" href="/#games">All Puzzles</a>
+      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+      <a class="mm-toplink" href="/about/">About</a>
+      <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
+    <span class="mm-masthead-rule" aria-hidden="true"></span>
   </div>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
+    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+    <a class="mm-drawer-link" href="/about/">About</a>
+    <a class="mm-drawer-link" href="/contact/">Contact</a>
+  </nav>
 </header>
 
-<main id="main" class="wrap">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">About MindMint</li></ol></nav>
-<header class="page-head">
-  <h1>About MindMint</h1>
-  <p class="page-meta">Last updated: 24 December 2026</p>
+<main id="main" class="mm-main">
+<nav class="mm-crumbs" aria-label="Breadcrumb"><a class="mm-crumb" href="/">Home</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<span class="mm-crumb mm-crumb-now" aria-current="page">About MindMint</span>
+</nav>
+
+<header class="mm-pagehead">
+  <h1 class="mm-pagehead-title">About MindMint</h1>
+  <p class="mm-pagehead-date">Last updated: 24 December 2026</p>
 </header>
-<article class="article prose">
+<article class="mm-article mm-measure">
 <p>MindMint is an independent, ad-supported publisher of free browser games. Our site at play-mini-games.github.io is dedicated to free brain and logic puzzles Every game on MindMint is an original HTML5 title created in-house or included under an open-source licence that allows redistribution, and every game page includes a written guide we produce ourselves.</p>
 
 <h2>What we publish</h2>
@@ -89,34 +105,37 @@ gtag('consent', 'default', {
 </article>
 
 </main>
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-about">
-      <p class="footer-brand">MindMint</p>
+<footer class="mm-colophon">
+  <div class="mm-colophon-in">
+    <div class="mm-colophon-about">
+      <p class="mm-colophon-brand">MindMint</p>
       <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
     </div>
-    <nav aria-label="Footer explore">
-      <p class="footer-title">Explore</p>
+    <nav class="mm-colophon-nav" aria-label="Explore">
+      <p class="mm-colophon-title">Sections</p>
       <ul>
         <li><a href="/">Home</a></li>
-        <li><a href="/#games">All Games</a></li>
-        <li><a href="/category/number-puzzles/">Number Puzzles</a></li><li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li><li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+        <li><a href="/#games">All Puzzles</a></li>
+        <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
+<li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
+<li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+
       </ul>
     </nav>
-    <nav aria-label="Footer legal">
-      <p class="footer-title">Legal &amp; info</p>
+    <nav class="mm-colophon-nav" aria-label="Legal and info">
+      <p class="mm-colophon-title">Masthead &amp; legal</p>
       <ul>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/privacy/">Privacy Policy</a></li>
         <li><a href="/terms/">Terms of Use</a></li>
         <li><a href="/dmca/">DMCA &amp; Copyright</a></li>
-        <li><button type="button" class="link-btn" data-consent-open>Cookie settings</button></li>
+        <li><button type="button" class="mm-linkbtn" data-consent-open>Cookie settings</button></li>
       </ul>
     </nav>
   </div>
-  <div class="wrap footer-bottom">
-    <p>© 2026 MindMint. All original games and written guides on this site are our own work. <a href="/ads.txt">ads.txt</a></p>
+  <div class="mm-colophon-base">
+    <p>© 2026 MindMint · Original puzzles and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
   </div>
 </footer>
 

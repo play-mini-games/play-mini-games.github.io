@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://play-mini-games.github.io/game/echo-sequence/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2b2a6b">
+<meta name="theme-color" content="#FAF7F2">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <link rel="stylesheet" href="/css/site.css">
 <script>
@@ -32,56 +32,74 @@ gtag('consent', 'default', {
 <meta property="og:image" content="https://play-mini-games.github.io/img/covers/echo-sequence.svg">
 </head>
 <body class="page-game">
-<a class="skip-link" href="#main">Skip to main content</a>
-<div class="consent-banner" id="consent-banner" role="region" aria-label="Cookie choices" hidden>
-  <div class="wrap consent-inner">
-    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free games running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
-    <div class="consent-actions">
-      <button type="button" class="btn btn-ghost" data-consent-choice="essential">Essential only</button>
-      <button type="button" class="btn btn-primary" data-consent-choice="all">Accept all</button>
+<a class="mm-skip" href="#main">Skip to main content</a>
+<div class="mm-consent" id="mm-consent" role="region" aria-label="Cookie choices" hidden>
+  <div class="mm-consent-in">
+    <p><strong>Your privacy choices.</strong> We store only what is needed to remember this choice. If you accept, we may also use optional analytics and advertising cookies, including Google AdSense cookies, to keep our free puzzles running. Read the <a href="/privacy/">Privacy Policy</a>.</p>
+    <div class="mm-consent-btns">
+      <button type="button" class="mm-btn mm-btn-line" data-consent-choice="essential">Essential only</button>
+      <button type="button" class="mm-btn mm-btn-ink" data-consent-choice="all">Accept all</button>
     </div>
   </div>
 </div>
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="brand-link" href="/" aria-label="MindMint home">
-      <img class="brand-logo" src="/img/logo.svg" alt="" width="44" height="44">
-      <span class="brand-text">
-        <span class="brand-name">MindMint</span>
-        <span class="brand-tag">Snackable brain puzzles, zero downloads</span>
-      </span>
+<header class="mm-masthead">
+  <div class="mm-masthead-in">
+    <button type="button" class="mm-menu-btn" data-mm-drawer-toggle aria-controls="mm-drawer" aria-expanded="false" aria-label="Open menu">
+      <span class="mm-menu-line"></span><span class="mm-menu-line"></span><span class="mm-menu-line"></span>
+    </button>
+    <a class="mm-wordmark" href="/">
+      <span class="mm-wordmark-name">MindMint</span>
+      <span class="mm-wordmark-sub">Puzzle Magazine</span>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <a href="/#games">All Games</a>
-      <a href="/category/number-puzzles/">Number Puzzles</a><a href="/category/grid-logic/">Grid &amp; Visual Logic</a><a href="/category/memory-sequence/">Memory &amp; Sequence</a>
-      <a href="/about/">About</a>
-      <a href="/contact/">Contact</a>
+    <nav class="mm-topnav" aria-label="Main navigation">
+      <a class="mm-toplink" href="/#games">All Puzzles</a>
+      <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+      <a class="mm-toplink" href="/about/">About</a>
+      <a class="mm-toplink" href="/contact/">Contact</a>
     </nav>
+    <span class="mm-masthead-rule" aria-hidden="true"></span>
   </div>
+  <nav id="mm-drawer" class="mm-drawer" aria-label="Mobile navigation" hidden>
+    <a class="mm-drawer-link" href="/#games">All Puzzles</a>
+    <a class="mm-drawer-link mm-toplink" href="/category/number-puzzles/">Number Puzzles</a>
+<a class="mm-drawer-link mm-toplink" href="/category/grid-logic/">Grid &amp; Visual Logic</a>
+<a class="mm-drawer-link mm-toplink" href="/category/memory-sequence/">Memory &amp; Sequence</a>
+
+    <a class="mm-drawer-link" href="/about/">About</a>
+    <a class="mm-drawer-link" href="/contact/">Contact</a>
+  </nav>
 </header>
 
-<main id="main" class="wrap">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li><li aria-current="page">Echo Sequence</li></ol></nav>
-<header class="game-head">
-  <p class="eyebrow">Memory &amp; Sequence · Easy to learn · Updated 24 December 2026</p>
-  <h1>Echo Sequence — Play Free Online</h1>
-  <p class="lede">Watch the four pads flash, then repeat the growing pattern from memory.</p>
+<main id="main" class="mm-main">
+<nav class="mm-crumbs" aria-label="Breadcrumb"><a class="mm-crumb" href="/">Home</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<a class="mm-crumb" href="/category/memory-sequence/">Memory &amp; Sequence</a><span class="mm-crumb-sep" aria-hidden="true">/</span>
+<span class="mm-crumb mm-crumb-now" aria-current="page">Echo Sequence</span>
+</nav>
+
+<header class="mm-gamehead">
+  <p class="mm-kicker">Memory &amp; Sequence · Easy to learn</p>
+  <h1 class="mm-gamehead-title">Echo Sequence</h1>
+  <p class="mm-gamehead-deck">Watch the four pads flash, then repeat the growing pattern from memory.</p>
+  <p class="mm-gamehead-date">Updated 24 December 2026</p>
 </header>
 
-<section class="game-stage" aria-label="Play Echo Sequence">
-  <div class="stage-toolbar">
-    <span class="stage-badge">Free · No download</span>
-    <button type="button" class="btn btn-small" data-game-reload>Reload game</button>
-    <a class="btn btn-small" href="/games/echo-sequence/index.html" target="_blank" rel="noopener">Open full screen</a>
+<section class="game-stage mm-stage" aria-label="Play Echo Sequence">
+  <div class="mm-stage-bar">
+    <span class="mm-stage-tag">Free to play · No download</span>
+    <button type="button" class="mm-btn mm-btn-line mm-btn-sm" data-game-reload>Restart</button>
+    <a class="mm-btn mm-btn-line mm-btn-sm" href="/games/echo-sequence/index.html" target="_blank" rel="noopener">Full screen ↗</a>
   </div>
   <div class="game-frame">
     <iframe src="/games/echo-sequence/index.html" title="Play Echo Sequence online" loading="eager" allowfullscreen></iframe>
   </div>
-  <p class="stage-note">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
+  <p class="mm-stage-hint">Tap or click inside the game to start. Use the buttons above to reload or open it full screen.</p>
 </section>
 
-<article id="game-article" class="article">
+<article id="game-article" class="mm-article">
 <section>
 <h2>What Is Echo Sequence?</h2>
 <p>Echo Sequence is a short-term memory game in the tradition of the classic electronic “Simon” toy. Four large coloured pads — indigo, orange, green and pink — sit in a 2×2 square. The game lights them up one at a time, in a sequence that starts with a single light and grows by one on every round. Your task is to tap the pads in exactly the same order. One correct round unlocks a longer pattern; one wrong tap ends the attempt and shows how many lights you remembered.</p>
@@ -108,16 +126,21 @@ gtag('consent', 'default', {
 </section>
 <section>
 <h2>Frequently Asked Questions</h2>
-<div class="faq-list"><div class="faq-item"><h3>How does Echo Sequence work?</h3><p>The game flashes one pad, then adds one more pad each round. Watch the whole sequence, then repeat it by tapping the pads in the same order.</p></div><div class="faq-item"><h3>Do I need sound?</h3><p>No. The pads flash visually and each has a distinct tone to help you, but the game is fully playable with sound turned off.</p></div><div class="faq-item"><h3>Why are my taps ignored during the sequence?</h3><p>Taps are locked while the pattern is playing so you cannot lose a run by tapping too early. Wait for the “Your turn” message before tapping.</p></div><div class="faq-item"><h3>Where is my best score stored?</h3><p>Your longest correct sequence is saved in your browser&#x27;s local storage on your own device. Clearing site data resets it.</p></div></div>
+<div class="mm-qa"><div class="faq-item"><h3>How does Echo Sequence work?</h3><p>The game flashes one pad, then adds one more pad each round. Watch the whole sequence, then repeat it by tapping the pads in the same order.</p></div><div class="faq-item"><h3>Do I need sound?</h3><p>No. The pads flash visually and each has a distinct tone to help you, but the game is fully playable with sound turned off.</p></div><div class="faq-item"><h3>Why are my taps ignored during the sequence?</h3><p>Taps are locked while the pattern is playing so you cannot lose a run by tapping too early. Wait for the “Your turn” message before tapping.</p></div><div class="faq-item"><h3>Where is my best score stored?</h3><p>Your longest correct sequence is saved in your browser&#x27;s local storage on your own device. Clearing site data resets it.</p></div></div>
+
 </section>
 <section>
 <h2>License &amp; Attribution</h2>
-<p class="attribution">Echo Sequence is an original MindMint memory game. The pattern generator, timing, accessibility labels, styling and synthesised tones (created with the browser&#x27;s own audio API) were written in-house. No sound files or third-party assets are used; the game is an own work published by MindMint.</p>
-<p class="attribution-meta"><strong>License:</strong> Own · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 game written in-house for MindMint (no external libraries, images or audio files). · <strong>Released:</strong> 2026</p>
-<p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+<aside class="mm-credit">
+  <p class="attribution">Echo Sequence is an original MindMint memory game. The pattern generator, timing, accessibility labels, styling and synthesised tones (created with the browser&#x27;s own audio API) were written in-house. No sound files or third-party assets are used; the game is an own work published by MindMint.</p>
+  <p class="attribution-meta"><strong>License:</strong> Own · <strong>Developer:</strong> MindMint Studio · <strong>Source:</strong> Original single-file HTML5 game written in-house for MindMint (no external libraries, images or audio files). · <strong>Released:</strong> 2026</p>
+  <p class="attribution-links">Read our <a href="/about/">editorial and licensing standards</a> or see our <a href="/dmca/">DMCA &amp; copyright policy</a>.</p>
+</aside>
+
 </section>
 
 <p class="byline">Written and tested by the MindMint editorial team. Last reviewed 24 December 2026.</p>
+
 </article>
 
 <div class="ad-gap" aria-hidden="true"></div>
@@ -126,45 +149,96 @@ gtag('consent', 'default', {
   <p class="ad-note">Ad space is reserved here. No advertising scripts are loaded while this site is under review.</p>
 </aside>
 
-<section class="related" aria-label="Related games">
-  <h2>More Memory &amp; Sequence games</h2>
-  <div class="game-grid game-grid-small">
-    <article class="game-card"><a class="game-card-link" href="/game/pair-recall/"><img class="game-card-cover" src="/img/covers/pair-recall.svg" width="640" height="400" loading="lazy" alt="Pair Recall cover"><div class="game-card-body"><h3 class="game-card-title">Pair Recall</h3><p class="game-card-blurb">Find all eight symbol pairs on a 4×4 board and beat your fewest-moves record.</p><p class="game-card-meta"><span>Memory &amp; Sequence</span><span>Easy</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/slide-and-double/"><img class="game-card-cover" src="/img/covers/slide-and-double.svg" width="640" height="400" loading="lazy" alt="Slide &amp; Double cover"><div class="game-card-body"><h3 class="game-card-title">Slide &amp; Double</h3><p class="game-card-blurb">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</p><p class="game-card-meta"><span>Number Puzzles</span><span>Easy to learn</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/light-flip-grid/"><img class="game-card-cover" src="/img/covers/light-flip-grid.svg" width="640" height="400" loading="lazy" alt="Light Flip Grid cover"><div class="game-card-body"><h3 class="game-card-title">Light Flip Grid</h3><p class="game-card-blurb">Flip lights and their neighbours until the whole 5×5 grid goes dark.</p><p class="game-card-meta"><span>Grid &amp; Visual Logic</span><span>Medium</span></p><span class="game-card-cta">Play free →</span></div></a></article><article class="game-card"><a class="game-card-link" href="/game/mini-sudoku/"><img class="game-card-cover" src="/img/covers/mini-sudoku.svg" width="640" height="400" loading="lazy" alt="Mini Sudoku 6×6 cover"><div class="game-card-body"><h3 class="game-card-title">Mini Sudoku 6×6</h3><p class="game-card-blurb">A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution.</p><p class="game-card-meta"><span>Number Puzzles</span><span>Medium</span></p><span class="game-card-cta">Play free →</span></div></a></article>
-  </div>
+<section class="mm-more" aria-label="Related puzzles">
+  <h2 class="mm-dept-title">More Memory &amp; Sequence puzzles</h2>
+  <ol class="mm-index">
+    <li class="mm-row">
+  <a class="mm-row-link" href="/game/pair-recall/">
+    <span class="mm-row-no">01</span>
+    <img class="mm-row-img" src="/img/covers/pair-recall.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Memory &amp; Sequence</span>
+      <span class="mm-row-title">Pair Recall</span>
+      <span class="mm-row-sum">Find all eight symbol pairs on a 4×4 board and beat your fewest-moves record.</span>
+    </span>
+    <span class="mm-row-tag">Easy</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/slide-and-double/">
+    <span class="mm-row-no">02</span>
+    <img class="mm-row-img" src="/img/covers/slide-and-double.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Number Puzzles</span>
+      <span class="mm-row-title">Slide &amp; Double</span>
+      <span class="mm-row-sum">Swipe, merge equal tiles and build up to 2048 on a calm 4×4 board with no timer.</span>
+    </span>
+    <span class="mm-row-tag">Easy to learn</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/light-flip-grid/">
+    <span class="mm-row-no">03</span>
+    <img class="mm-row-img" src="/img/covers/light-flip-grid.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Grid &amp; Visual Logic</span>
+      <span class="mm-row-title">Light Flip Grid</span>
+      <span class="mm-row-sum">Flip lights and their neighbours until the whole 5×5 grid goes dark.</span>
+    </span>
+    <span class="mm-row-tag">Medium</span>
+  </a>
+</li>
+<li class="mm-row">
+  <a class="mm-row-link" href="/game/mini-sudoku/">
+    <span class="mm-row-no">04</span>
+    <img class="mm-row-img" src="/img/covers/mini-sudoku.svg" width="640" height="400" alt="">
+    <span class="mm-row-copy">
+      <span class="mm-row-cat">Number Puzzles</span>
+      <span class="mm-row-title">Mini Sudoku 6×6</span>
+      <span class="mm-row-sum">A fresh 6×6 Sudoku with 2×3 boxes and a guaranteed single solution.</span>
+    </span>
+    <span class="mm-row-tag">Medium</span>
+  </a>
+</li>
+
+  </ol>
 </section>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Echo Sequence", "description": "Watch four coloured pads flash, then repeat the growing pattern. A free Simon-style memory game with tones and saved best scores.", "url": "https://play-mini-games.github.io/game/echo-sequence/", "image": "https://play-mini-games.github.io/img/covers/echo-sequence.svg", "genre": "Memory & Sequence", "gamePlatform": ["Web browser", "Mobile web browser"], "operatingSystem": "Any modern browser (HTML5)", "applicationCategory": "Game", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "MindMint", "url": "https://play-mini-games.github.io/"}, "author": {"@type": "Organization", "name": "MindMint Studio"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does Echo Sequence work?", "acceptedAnswer": {"@type": "Answer", "text": "The game flashes one pad, then adds one more pad each round. Watch the whole sequence, then repeat it by tapping the pads in the same order."}}, {"@type": "Question", "name": "Do I need sound?", "acceptedAnswer": {"@type": "Answer", "text": "No. The pads flash visually and each has a distinct tone to help you, but the game is fully playable with sound turned off."}}, {"@type": "Question", "name": "Why are my taps ignored during the sequence?", "acceptedAnswer": {"@type": "Answer", "text": "Taps are locked while the pattern is playing so you cannot lose a run by tapping too early. Wait for the “Your turn” message before tapping."}}, {"@type": "Question", "name": "Where is my best score stored?", "acceptedAnswer": {"@type": "Answer", "text": "Your longest correct sequence is saved in your browser's local storage on your own device. Clearing site data resets it."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://play-mini-games.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Memory & Sequence", "item": "https://play-mini-games.github.io/category/memory-sequence/"}, {"@type": "ListItem", "position": 3, "name": "Echo Sequence", "item": "https://play-mini-games.github.io/game/echo-sequence/"}]}</script>
 
 </main>
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-about">
-      <p class="footer-brand">MindMint</p>
+<footer class="mm-colophon">
+  <div class="mm-colophon-in">
+    <div class="mm-colophon-about">
+      <p class="mm-colophon-brand">MindMint</p>
       <p>MindMint makes original, bite-size brain games — number puzzles, grid logic and memory challenges — each with a plain-English guide and no downloads.</p>
     </div>
-    <nav aria-label="Footer explore">
-      <p class="footer-title">Explore</p>
+    <nav class="mm-colophon-nav" aria-label="Explore">
+      <p class="mm-colophon-title">Sections</p>
       <ul>
         <li><a href="/">Home</a></li>
-        <li><a href="/#games">All Games</a></li>
-        <li><a href="/category/number-puzzles/">Number Puzzles</a></li><li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li><li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+        <li><a href="/#games">All Puzzles</a></li>
+        <li><a href="/category/number-puzzles/">Number Puzzles</a></li>
+<li><a href="/category/grid-logic/">Grid &amp; Visual Logic</a></li>
+<li><a href="/category/memory-sequence/">Memory &amp; Sequence</a></li>
+
       </ul>
     </nav>
-    <nav aria-label="Footer legal">
-      <p class="footer-title">Legal &amp; info</p>
+    <nav class="mm-colophon-nav" aria-label="Legal and info">
+      <p class="mm-colophon-title">Masthead &amp; legal</p>
       <ul>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/privacy/">Privacy Policy</a></li>
         <li><a href="/terms/">Terms of Use</a></li>
         <li><a href="/dmca/">DMCA &amp; Copyright</a></li>
-        <li><button type="button" class="link-btn" data-consent-open>Cookie settings</button></li>
+        <li><button type="button" class="mm-linkbtn" data-consent-open>Cookie settings</button></li>
       </ul>
     </nav>
   </div>
-  <div class="wrap footer-bottom">
-    <p>© 2026 MindMint. All original games and written guides on this site are our own work. <a href="/ads.txt">ads.txt</a></p>
+  <div class="mm-colophon-base">
+    <p>© 2026 MindMint · Original puzzles and guides written in-house · <a href="/ads.txt">ads.txt</a></p>
   </div>
 </footer>
 
