@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Make 24 — playable game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#121B36;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#FFFDF5;-webkit-user-select:none;user-select:none;touch-action:none}
+#m24-app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 0%,#22345F 0%,#182342 55%,#121B36 100%)}
+#m24-hud{position:absolute;top:0;left:0;right:0;height:42px;z-index:20;display:flex;align-items:center;gap:6px;padding:6px 8px;pointer-events:none}
+.m24-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:rgba(255,253,245,.1);border:1px solid rgba(255,209,102,.32);color:#FFFDF5;font-size:.72rem;font-weight:700;line-height:1;white-space:nowrap}
+.m24-chip b{font-size:.8rem;color:#FFD166}
+.m24-name{max-width:28vw;overflow:hidden;text-overflow:ellipsis}
+.m24-gap{flex:1}
+#m24-hud button{pointer-events:auto;border:1px solid rgba(255,209,102,.4);border-radius:999px;padding:6px 9px;font:inherit;font-size:.68rem;font-weight:700;background:rgba(24,35,66,.85);color:#FFFDF5;cursor:pointer;line-height:1;min-height:28px}
+#m24-hud button:active{transform:scale(.95)}
+#muteBtn{padding:4px 7px;font-size:.86rem}
+#m24-stage{position:absolute;top:42px;left:0;right:0;bottom:54px;overflow:hidden}
+#m24-stage canvas{position:absolute;display:block;cursor:pointer}
+#m24-pad{position:absolute;bottom:0;left:0;right:0;height:54px;z-index:20;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 6px}
+#m24-pad button{border:1px solid rgba(255,209,102,.42);border-radius:12px;padding:8px 0;width:72px;font:inherit;font-size:.72rem;font-weight:800;background:rgba(255,253,245,.09);color:#FFFDF5;cursor:pointer;min-height:42px}
+#m24-pad button:active{transform:scale(.94);background:rgba(255,209,102,.22)}
+#skipBtn{background:#FFD166;color:#1F1D52;border-color:#FFD166}
+#overlay,#pauseOverlay{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:56px 18px 24px;background:radial-gradient(circle at 50% 40%,rgba(34,52,95,.96),rgba(18,27,54,.97))}
+#overlay.hide{display:none}
+#overlay h1{margin:0;font-size:clamp(1.45rem,5vw,2.1rem);line-height:1.05;color:#FFFDF5}
+#overlay p{margin:0;max-width:450px;font-size:.86rem;line-height:1.45;color:#AFC0E4}
+.m24-btn{border:0;border-radius:14px;padding:12px 30px;font:inherit;font-size:.98rem;font-weight:800;cursor:pointer;background:#FFD166;color:#1F1D52;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.m24-btn:active{transform:scale(.96)}
+#pauseOverlay{display:none;background:rgba(12,19,40,.74);color:#FFFDF5}
+#pauseOverlay.show{display:flex}
+#pauseOverlay strong{font-size:1.4rem}
+body.cover #m24-hud,body.cover #m24-pad{display:none}
+body.cover #m24-stage{top:0;bottom:0}
+@media (max-width:470px){.m24-name{display:none}.m24-chip{padding:4px 7px;font-size:.64rem}.m24-chip b{font-size:.72rem}#m24-hud{gap:4px;padding:6px 6px}#m24-hud button{padding:5px 7px;font-size:.6rem}#m24-pad{gap:4px}#m24-pad button{width:58px;font-size:.6rem}}
+</style>
+</head>
+<body>
+<div id="m24-app">
+  <div id="m24-hud">
+    <span class="m24-chip m24-name">Make 24</span>
+    <span class="m24-chip">Score <b id="score">0</b></span>
+    <span class="m24-chip">Best <b id="best">0</b></span>
+    <span class="m24-chip">Hand <b id="lvlHud">1</b></span>
+    <span class="m24-gap"></span>
+    <button type="button" id="muteBtn" aria-label="Toggle sound" aria-pressed="false">🔊</button>
+    <button type="button" id="pauseBtn">Pause</button>
+    <button type="button" id="restartBtn">Restart</button>
+  </div>
+  <div id="m24-stage"><canvas id="cv" aria-label="Make 24 number puzzle"></canvas></div>
+  <div id="m24-pad">
+    <button type="button" id="undoBtn" aria-label="Undo last move">UNDO</button>
+    <button type="button" id="resetBtn" aria-label="Reset this hand">RESET</button>
+    <button type="button" id="skipBtn" aria-label="Skip to the next hand">SKIP</button>
+  </div>
+  <div id="overlay">
+    <h1>Make 24</h1>
+    <p>Use all four numbers exactly once with + − × ÷ to reach 24. Tap a number, tap an operator, then tap the second number to combine them.</p>
+    <button type="button" id="startBtn" class="m24-btn">Start</button>
+  </div>
+  <div id="pauseOverlay"><strong>Paused</strong><button type="button" id="resumeBtn" class="m24-btn">Resume</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var W=640,H=400;
+var $=function(id){return document.getElementById(id)};
+var cv=$('cv'), ctx=cv.getContext('2d');
+var stageEl=$('m24-stage'), scoreEl=$('score'), bestEl=$('best'), lvlEl=$('lvlHud');
+var overlayEl=$('overlay'), pauseOverlayEl=$('pauseOverlay'), pauseBtn=$('pauseBtn'), muteBtn=$('muteBtn');
+var cover = location.search.indexOf('cover=1')>=0;
+if(cover){ document.body.classList.add('cover'); }
+
+/* ---------- sound: MindMint warm marimba ---------- */
+var muted=false; try{ muted = localStorage.getItem('sfx_muted')==='1'; }catch(e){}
+muteBtn.textContent = muted ? '🔇' : '🔊';
+muteBtn.setAttribute('aria-pressed', muted?'true':'false');
+var AC=window.AudioContext||window.webkitAudioContext, actx=null;
+function ensureAudio(){
+  if(muted) return null;
+  try{
+    if(!actx && AC){ actx=new AC(); }
+    if(actx){ if(actx.state==='suspended'){ var pr=actx.resume(); if(pr&&pr.catch) pr.catch(function(){}); } return actx; }
+  }catch(e){}
+  return null;
+}
+function tone(freq,dur,type,vol,delay,slide){
+  var a=ensureAudio(); if(!a) return;
+  try{
+    var t=a.currentTime+(delay||0);
+    var o=a.createOscillator(), g=a.createGain();
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(freq,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(20,slide), t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol||0.12), t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t+dur+0.04);
+  }catch(e){}
+}
+var sfx={
+  tap:function(){ tone(700,0.05,'sine',0.05); },
+  pick:function(){ tone(520,0.06,'triangle',0.09,0,600); },
+  combine:function(){ tone(392,0.09,'triangle',0.1,0); tone(587,0.1,'sine',0.07,0.05); },
+  bad:function(){ tone(190,0.14,'sine',0.1,0,150); },
+  win:function(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.22,'triangle',0.14,i*0.08); }); }
+};
+muteBtn.addEventListener('click',function(){
+  muted=!muted;
+  try{ localStorage.setItem('sfx_muted', muted?'1':'0'); }catch(e){}
+  muteBtn.textContent = muted?'🔇':'🔊';
+  muteBtn.setAttribute('aria-pressed', muted?'true':'false');
+  if(!muted) sfx.tap();
+});
+['pointerdown','keydown','touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ ensureAudio(); }, {passive:true}); });
+
+function fit(){
+  var r=stageEl.getBoundingClientRect();
+  var sc=Math.min(r.width/W, r.height/H);
+  var w=Math.max(1,Math.floor(W*sc)), h=Math.max(1,Math.floor(H*sc));
+  cv.style.width=w+'px'; cv.style.height=h+'px';
+  cv.style.left=Math.floor((r.width-w)/2)+'px'; cv.style.top=Math.floor((r.height-h)/2)+'px';
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',fit);
+
+/* ---------- hands (solutions verified offline) ---------- */
+var HANDS=[[1,1,5,7],[1,3,3,7],[1,2,2,6],[2,4,5,6],[3,3,6,9],[3,9,9,9],[1,4,6,9],[3,3,8,9],[1,2,3,4],[2,2,6,7],[2,6,8,9],[2,5,5,9],[1,3,7,7],[2,8,8,9]];
+var OPS=['+','-','x','/'];
+var OPLABEL={'+':'+','-':'−','x':'×','/':'÷'};
+var state='idle', hand=0, score=0, paused=false, time=0;
+var cards=[null,null,null,null], startCards=[null,null,null,null];
+var sel=[], op=null, undoStack=[], deadEnd=false, solved=false;
+var bannerT=0, bannerMsg='', bannerSub='', particles=[], last=0, shake=0, message='';
+var best=0; try{ best=Number(localStorage.getItem('gx_make-24_best')||0)||0; }catch(e){}
+bestEl.textContent=best;
+
+function setScore(v){ score=v; scoreEl.textContent=v; if(v>best){ best=v; try{ localStorage.setItem('gx_make-24_best',String(v)); }catch(e){} } bestEl.textContent=best; }
+function addScore(v){ setScore(score+v); }
+function setPaused(v){ paused=!!v; pauseOverlayEl.classList.toggle('show',paused); pauseBtn.textContent=paused?'Resume':'Pause'; }
+pauseBtn.addEventListener('click', function(){ sfx.tap(); setPaused(!paused); });
+$('resumeBtn').addEventListener('click', function(){ sfx.tap(); setPaused(false); });
+$('restartBtn').addEventListener('click', function(){ sfx.tap(); startGame(); });
+$('startBtn').addEventListener('click', function(){ sfx.tap(); startGame(); });
+
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=b; b=a%b; a=t; } return a||1; }
+function rat(n,d){ if(d<0){ n=-n; d=-d; } var g=gcd(n,d); return {n:n/g, d:d/g}; }
+function rval(v){ return v.n/v.d; }
+function rstr(v){ if(v.d===1) return String(v.n); return v.n+'/'+v.d; }
+function applyOp(a,b,o){
+  if(o==='+') return rat(a.n*b.d + b.n*a.d, a.d*b.d);
+  if(o==='-') return rat(a.n*b.d - b.n*a.d, a.d*b.d);
+  if(o==='x') return rat(a.n*b.n, a.d*b.d);
+  if(o==='/'){ if(b.n===0) return null; return rat(a.n*b.d, a.d*b.n); }
+  return null;
+}
+function cloneCards(c){ return c.map(function(x){ return x ? {n:x.n,d:x.d} : null; }); }
+function cardGeom(i){
+  var w=96, h=96, gap=16;
+  var total=4*w+3*gap; var x0=(W-total)/2;
+  return {x:x0+i*(w+gap), y:112, w:w, h:h};
+}
+function opGeom(i){
+  var w=96, h=54, gap=16;
+  var total=4*w+3*gap; var x0=(W-total)/2;
+  return {x:x0+i*(w+gap), y:244, w:w, h:h};
+}
+function loadHand(i){
+  hand=i;
+  var h=HANDS[i%HANDS.length];
+  cards=[rat(h[0],1), rat(h[1],1), rat(h[2],1), rat(h[3],1)];
+  startCards=cloneCards(cards);
+  sel=[]; op=null; undoStack=[]; deadEnd=false; solved=false; message='';
+  state='play'; bannerT=0; shake=0;
+  lvlEl.textContent=(i+1);
+}
+function startGame(){
+  hand=0; setScore(0);
+  overlayEl.classList.add('hide');
+  setPaused(false);
+  loadHand(0);
+}
+function currentSnap(){ return {cards:cloneCards(cards), sel:sel.slice(), op:op}; }
+function pushUndo(){ undoStack.push(currentSnap()); if(undoStack.length>20) undoStack.shift(); }
+function doUndo(){
+  if(state!=='play'||paused||!undoStack.length) return;
+  var s=undoStack.pop(); cards=s.cards; sel=s.sel; op=s.op;
+  deadEnd=false; message=''; sfx.tap();
+}
+function doReset(){
+  if(state!=='play'||paused) return;
+  pushUndo();
+  cards=cloneCards(startCards); sel=[]; op=null; deadEnd=false; message=''; sfx.tap();
+}
+function doSkip(){
+  if(state!=='play'||paused) return;
+  sfx.tap();
+  advanceHand();
+}
+function advanceHand(){
+  loadHand(hand+1);
+}
+function remaining(){
+  var out=[]; for(var i=0;i<4;i++) if(cards[i]) out.push(i); return out;
+}
+function checkSolved(){
+  var rem=remaining();
+  if(rem.length===1 && cards[rem[0]].n===24 && cards[rem[0]].d===1 && !solved){
+    solved=true; state='clear'; bannerT=1.35;
+    bannerMsg='24!'; bannerSub='+200';
+    addScore(200); sfx.win();
+    for(var i=0;i<26;i++) burst(Math.random()*W, 80+Math.random()*240, i%2?'#FFD166':'#7DE2D1');
+    return true;
+  }
+  if(rem.length===1 && !(cards[rem[0]].n===24 && cards[rem[0]].d===1)){
+    deadEnd=true; message='No moves left — UNDO or RESET';
+    sfx.bad();
+  }
+  return false;
+}
+function combine(){
+  if(sel.length!==2 || !op) return;
+  var ia=sel[0], ib=sel[1];
+  var a=cards[ia], b=cards[ib];
+  if(!a||!b) return;
+  var res=applyOp(a,b,op);
+  if(!res){ message='Cannot divide by zero — pick another pair'; shake=0.25; op=null; sel=[]; sfx.bad(); return; }
+  pushUndo();
+  cards[ia]=res; cards[ib]=null;
+  sel=[]; op=null; message='';
+  sfx.combine();
+  var p=cardGeom(ia);
+  for(var i=0;i<5;i++) burst(p.x+p.w/2+(Math.random()-0.5)*30, p.y+p.h/2+(Math.random()-0.5)*30, '#7DE2D1');
+  checkSolved();
+}
+function clickCard(i){
+  if(state!=='play'||paused||deadEnd) return;
+  if(!cards[i]) return;
+  var at=sel.indexOf(i);
+  if(at>=0){ sel.splice(at,1); sfx.tap(); return; }
+  if(sel.length>=2) sel=[];
+  sel.push(i);
+  sfx.pick();
+  if(sel.length===2 && op) combine();
+}
+function clickOp(o){
+  if(state!=='play'||paused||deadEnd) return;
+  if(op===o && sel.length<2){ op=null; sfx.tap(); return; }
+  op=o;
+  sfx.pick();
+  if(sel.length===2) combine();
+}
+function burst(x,y,color){
+  particles.push({x:x,y:y,vx:(Math.random()-0.5)*90,vy:-30-Math.random()*80,life:0.6,max:0.6,c:color,s:2+Math.random()*2.4});
+}
+function winGame(){
+  state='won';
+  overlayEl.querySelector('h1').textContent='Twenty-Four Champion!';
+  overlayEl.querySelector('p').textContent='Final score '+score+'. Every hand in the deck solved — press Play again to shuffle through the full set once more.';
+  $('startBtn').textContent='Play again';
+  overlayEl.classList.remove('hide');
+  sfx.win();
+}
+
+/* ---------- input ---------- */
+function hit(x,y,g){ return x>=g.x && x<=g.x+g.w && y>=g.y && y<=g.y+g.h; }
+function toLogical(ev){
+  var r=cv.getBoundingClientRect();
+  return {x:((ev.clientX||0)-r.left)/r.width*W, y:((ev.clientY||0)-r.top)/r.height*H};
+}
+cv.addEventListener('pointerdown', function(ev){
+  if(state!=='play'||paused) return;
+  var p=toLogical(ev);
+  for(var i=0;i<4;i++){ if(hit(p.x,p.y,cardGeom(i))){ clickCard(i); return; } }
+  for(var k=0;k<4;k++){ if(hit(p.x,p.y,opGeom(k))){ clickOp(OPS[k]); return; } }
+});
+window.addEventListener('keydown', function(e){
+  var k=e.key;
+  if(state!=='play') return;
+  if(k>='1'&&k<='4'){ e.preventDefault(); clickCard(Number(k)-1); return; }
+  if(k==='+'||k==='='){ e.preventDefault(); clickOp('+'); return; }
+  if(k==='-'){ e.preventDefault(); clickOp('-'); return; }
+  if(k==='*'||k==='x'||k==='X'){ e.preventDefault(); clickOp('x'); return; }
+  if(k==='/'){ e.preventDefault(); clickOp('/'); return; }
+  if(k==='Backspace'||k==='Delete'){ e.preventDefault(); doUndo(); return; }
+});
+$('undoBtn').addEventListener('click', function(){ if(state==='play'){ doUndo(); } });
+$('resetBtn').addEventListener('click', function(){ if(state==='play'){ doReset(); } });
+$('skipBtn').addEventListener('click', function(){ if(state==='play'){ doSkip(); } });
+
+/* ---------- update ---------- */
+function update(dt){
+  time+=dt;
+  shake=Math.max(0, shake-dt);
+  if(state==='clear'){
+    bannerT-=dt;
+    if(bannerT<=0){
+      if(hand+1>=HANDS.length){ winGame(); }
+      else loadHand(hand+1);
+    }
+  }
+  for(var i=particles.length-1;i>=0;i--){
+    var p=particles[i]; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=120*dt; p.life-=dt;
+    if(p.life<=0) particles.splice(i,1);
+  }
+}
+
+/* ---------- render ---------- */
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function draw(){
+  ctx.save();
+  if(shake>0) ctx.translate((Math.random()-0.5)*shake*26,(Math.random()-0.5)*shake*26);
+  var g=ctx.createRadialGradient(320,70,20,320,220,540);
+  g.addColorStop(0,'#253865'); g.addColorStop(0.55,'#1B2A50'); g.addColorStop(1,'#131C3A');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,253,245,.035)';
+  for(var i=0;i<70;i++){ ctx.fillRect((i*97)%620+10,(i*53)%380+10,2,2); }
+  if(state==='idle'){ ctx.restore(); return; }
+  // target heading
+  ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,253,245,.6)'; ctx.font='800 13px "Segoe UI",system-ui,sans-serif';
+  ctx.fillText('MAKE THIS TARGET', W/2, 36);
+  ctx.fillStyle='#FFD166'; ctx.font='900 40px "Segoe UI",system-ui,sans-serif';
+  ctx.fillText('24', W/2, 80);
+  // cards
+  for(var c=0;c<4;c++){
+    var geo=cardGeom(c);
+    if(cards[c]){
+      var selected=sel.indexOf(c)>=0;
+      roundRect(geo.x,geo.y,geo.w,geo.h,16);
+      ctx.fillStyle=selected ? '#FFD166' : '#FFFDF5'; ctx.fill();
+      ctx.strokeStyle=selected ? '#FFFDF5' : 'rgba(31,29,82,.25)'; ctx.lineWidth=3; ctx.stroke();
+      var txt=rstr(cards[c]);
+      ctx.fillStyle=selected ? '#1F1D52' : '#1F1D52';
+      ctx.font='900 '+(txt.length>3?26:(txt.length>2?32:42))+'px "Segoe UI",system-ui,sans-serif';
+      ctx.fillText(txt, geo.x+geo.w/2, geo.y+geo.h/2+14);
+    } else {
+      roundRect(geo.x,geo.y,geo.w,geo.h,16);
+      ctx.fillStyle='rgba(255,253,245,.04)'; ctx.fill();
+      ctx.strokeStyle='rgba(255,253,245,.14)'; ctx.lineWidth=2; ctx.setLineDash([6,6]); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // operators
+  for(var k=0;k<4;k++){
+    var og=opGeom(k); var active=(op===OPS[k]);
+    roundRect(og.x,og.y,og.w,og.h,14);
+    ctx.fillStyle= active ? '#7DE2D1' : 'rgba(255,253,245,.1)'; ctx.fill();
+    ctx.strokeStyle= active ? '#7DE2D1' : 'rgba(255,209,102,.5)'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle= active ? '#0E2A2A' : '#FFD166'; ctx.font='900 28px "Segoe UI",system-ui,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(OPLABEL[OPS[k]], og.x+og.w/2, og.y+og.h/2+10);
+  }
+  // hint / message
+  ctx.textAlign='center';
+  if(message){ ctx.fillStyle='#FF9E9E'; ctx.font='800 15px "Segoe UI",system-ui,sans-serif'; ctx.fillText(message, W/2, 334); }
+  else { ctx.fillStyle='rgba(255,253,245,.55)'; ctx.font='700 12px "Segoe UI",system-ui,sans-serif'; ctx.fillText('Pick a number → pick an operator → pick the second number', W/2, 334); }
+  ctx.fillStyle='rgba(255,253,245,.42)'; ctx.font='700 11px "Segoe UI",system-ui,sans-serif';
+  ctx.fillText('Hand '+(hand+1)+' of '+HANDS.length, W/2, 360);
+  // particles
+  for(var pi=0;pi<particles.length;pi++){
+    var pp=particles[pi]; ctx.globalAlpha=Math.max(0,pp.life/pp.max); ctx.fillStyle=pp.c;
+    ctx.beginPath(); ctx.arc(pp.x,pp.y,pp.s,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(state==='clear'){
+    ctx.fillStyle='rgba(12,19,40,.55)'; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle='#FFD166'; ctx.font='900 46px "Segoe UI",system-ui,sans-serif';
+    ctx.fillText(bannerMsg, W/2, H/2-10);
+    ctx.fillStyle='#FFFDF5'; ctx.font='800 24px "Segoe UI",system-ui,sans-serif';
+    ctx.fillText(bannerSub, W/2, H/2+34);
+  }
+  ctx.restore();
+}
+function frame(ts){
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(!paused && (state==='play' || state==='clear')) update(dt);
+  if(!paused) draw();
+  requestAnimationFrame(frame);
+}
+window.__dbg=function(){
+  var cg=[], og={};
+  for(var i=0;i<4;i++){ var c=cardGeom(i); cg.push({x:c.x,y:c.y,w:c.w,h:c.h,val:cards[i]?rstr(cards[i]):null, num:cards[i]?cards[i].n:null, den:cards[i]?cards[i].d:null}); }
+  for(var k=0;k<4;k++){ var o=opGeom(k); og[OPS[k]]={x:o.x,y:o.y,w:o.w,h:o.h}; }
+  return {state:state, hand:hand, score:score, paused:paused, sel:sel.slice(), op:op, deadEnd:deadEnd,
+    cards:cg, ops:og, handStart:HANDS[hand%HANDS.length].slice(), handTotal:HANDS.length};
+};
+fit(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
